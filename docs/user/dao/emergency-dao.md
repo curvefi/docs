@@ -34,7 +34,7 @@ The EmergencyDAO consists of the following members:
 | `Calvin`        | `@calchulus`                 |
 | `C2tP`          | `Convex, @c2tp_eth`          |
 | `Winthorpe`     | `Convex, @CryptoWinthorpe`   |
-| `Ga3b_node`     | `@ga3b_node`                 |
+| `alltime`       | `@alltimecrypto`             |
 | `Naga King`     | `@nagakingg`                 |
 | `Peter MM`      | `@PeterMm`                   |
 | `Chago`         | `StakeDAO, @chago0x`         |
