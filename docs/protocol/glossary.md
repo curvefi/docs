@@ -69,7 +69,7 @@ A loan borrowed and repaid within one transaction. See [Troubleshooting Curve Po
 
 ### FXSwap {#fxswap}
 
-Curve's pool design for pairs whose price is set on a deeper external venue, such as FX pairs. It recenters with refuels. See [Understanding FXSwap](./pool/understanding-fxswap.md).
+Curve's pool design for a pair whose exchange rate moves with the wider market, such as an FX pair. It recenters with refuels. See [Understanding FXSwap](./pool/understanding-fxswap.md).
 
 ### Gauge {#gauge}
 

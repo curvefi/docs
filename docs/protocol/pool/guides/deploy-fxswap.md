@@ -2,7 +2,7 @@
 id: deploy-fxswap
 title: "Deploy an FXSwap Pool"
 sidebar_label: "Deploy an FXSwap Pool"
-description: Step-by-step guide to deploying a Curve FXSwap pool for two low-volatility assets priced on an external price source, such as FX pairs.
+description: Step-by-step guide to deploying a Curve FXSwap pool for a pair whose exchange rate moves with the wider market, such as an FX pair or BTC/crvUSD.
 ---
 
 import ThemedImage from '@theme/ThemedImage';

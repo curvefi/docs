@@ -2,7 +2,7 @@
 id: overview
 title: "Deploy a Pool: Choose Stableswap, Cryptoswap or FXSwap"
 sidebar_label: Overview & Pool Types
-description: "How to choose and deploy a permissionless Curve liquidity pool: Stableswap for pegged assets, Cryptoswap for volatile pairs, FXSwap for externally priced pairs, plus metapools and supported token types."
+description: "How to choose and deploy a permissionless Curve liquidity pool: Stableswap for pegged assets, Cryptoswap for volatile pairs, FXSwap for pairs whose exchange rate moves with the wider market, plus metapools and supported token types."
 ---
 
 import GuideCardGrid from '@site/src/components/GuideCardGrid';
@@ -26,8 +26,8 @@ It takes the tokens' addresses, a pool type that fits your pair, gas and the liq
 | Two wrapped BTC tokens, such as tBTC/WBTC | Stableswap | Both track BTC |
 | Your stablecoin and a DAO-approved base pool | Stableswap metapool | Traders reach your token from every coin in the base pool |
 | A volatile token and ETH or a stablecoin, such as CVX/ETH or YB/crvUSD | Cryptoswap | The pool can be where the token mainly trades, and it re-centers as the price moves |
-| A USD stablecoin, BTC and ETH | Cryptoswap, Tricrypto preset | One pool for three volatile assets |
-| An FX pair or an asset priced on a deeper external trading venue, such as crvUSD/EURC or BTC/crvUSD | FXSwap | The pool recenters toward the external price, paid for by refuels |
+| A USD stablecoin, BTC and ETH | Cryptoswap, Tricrypto preset | BTC, ETH and a USD stablecoin in one pool |
+| A pair whose exchange rate moves with the wider market and is set mainly on other venues, such as crvUSD/EURC or BTC/crvUSD | FXSwap | The pool recenters toward the market rate, paid for by trading profit and refuels |
 
 If your pair fits none of these, ask the Curve team in [Telegram](https://t.me/curvefi) or [Discord](https://discord.gg/twUngQYz85). [Pool Parameter Presets](./presets.md) gives starting parameters and live pools for each case.
 
@@ -47,7 +47,9 @@ For volatile or uncorrelated assets, two or three per pool. Liquidity is concent
 
 ### FXSwap
 
-For two low-volatility assets whose price is set on a deeper external trading venue, such as FX pairs. The pool recenters toward that price and uses refuels to pay for it. FXSwap is not meant for primary price discovery. See [Understanding FXSwap](./understanding-fxswap.md).
+For two assets whose exchange rate moves with the wider market and is set mainly on other venues, such as an FX pair or BTC/crvUSD. The pool concentrates liquidity around the market rate, recenters as it moves and uses refuels to pay for it.
+
+Choose FXSwap over Cryptoswap when the Curve pool follows a price formed elsewhere. Choose Cryptoswap when the pool is where the token mainly trades, as for YB/crvUSD. Volatility alone doesn't decide: a calmer pair needs fewer refuels, but BTC/crvUSD fits FXSwap because BTC's price forms on deeper venues. See [Understanding FXSwap](./understanding-fxswap.md#recommended-markets).
 
 ## Base Pools and Metapools
 

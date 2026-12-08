@@ -64,7 +64,7 @@ A large gap between them that persists means the pool is stale.
 
 ### Prevent It
 
-Parameters set at deployment are the main defense. A higher `gamma` and a lower `A` spread liquidity over a wider price range. The pool keeps earning fees through large swings, and an eventual rebalance costs less because liquidity is less concentrated. [Llamarisk](https://www.llamarisk.com/) can help simulate parameters.
+Parameters set at deployment are the main defense. A higher `gamma` and a lower `A` spread liquidity over a wider price range. The pool keeps earning fees through large swings, and an eventual rebalance costs less because liquidity is less concentrated.
 
 ### Fix It
 
