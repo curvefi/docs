@@ -7,7 +7,9 @@ description: Llamalend lets anyone deploy a permissionless, isolated lending mar
 
 import GuideCardGrid from '@site/src/components/GuideCardGrid';
 
-Let holders borrow against your token in its own isolated market. You deploy it; a 7-day Curve DAO vote sets the borrow cap.
+Let holders borrow against your token in its own isolated market. You can follow the steps below yourself, and Curve and yRisk can help with any or all of them. A Curve DAO vote sets the initial borrow cap.
+
+For help reviewing an oracle, parameter set, deployment or governance proposal, contact **SwissStake** through Curve's [Telegram](https://t.me/curvefi) or [Discord](https://discord.gg/twUngQYz85).
 
 Llamalend is Curve's lending protocol, on Ethereum and Optimism. Each market has one collateral token and one borrowed token, so its risk stays inside that market. When the collateral price falls, soft liquidation converts collateral gradually across a price range, instead of selling it at one price.
 
@@ -128,11 +130,7 @@ Yes. Anyone can deploy a market through the factory. Borrowing starts after a DA
 Yes. LP tokens of 2-coin Stableswap-NG pools have a dedicated oracle, and a reUSD/sfrxUSD LP market is live on Ethereum.
 
 **Which tokens can be borrowed?**
-Each market lends one ERC-20 token of your choice. Live markets lend crvUSD on Ethereum and USDC or WETH on Optimism.
+Each market has one borrowed asset, chosen when the market is created, and it can differ between markets on the same chain. On Ethereum, most markets lend crvUSD, and the USD3/frxUSD market lends frxUSD.
 
 **Which chains support Llamalend?**
 Ethereum and Optimism.
-
-## Get Help
-
-For help reviewing an oracle, parameter set, deployment, or governance proposal, contact **SwissStake** through Curve's [Telegram](https://t.me/curvefi) or [Discord](https://discord.gg/twUngQYz85).

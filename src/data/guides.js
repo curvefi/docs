@@ -235,7 +235,7 @@ export const ALL_GUIDES = {
   },
   LendingMarkets: {
     title: 'Deploy and Run a Lending Market',
-    description: 'Deploy an isolated Llamalend market for your token.',
+    description: 'Launch an isolated Llamalend market for your token, yourself or with help from Curve and yRisk.',
     image: '',
     link: '/protocol/lending/launch-isolated-lending-market',
   },

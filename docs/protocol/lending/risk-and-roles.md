@@ -5,7 +5,9 @@ sidebar_label: Risk and Roles
 description: Who reviews, approves and changes a Llamalend market, including the issuer, the Curve DAO's elected risk manager yRisk, the Curve DAO and the Emergency DAO, and the risks lenders and borrowers carry.
 ---
 
-A Llamalend market is permissionless to deploy, but it can't lend until the Curve DAO raises its borrow cap. Risk oversight follows the model of Aave more than Morpho: the Curve DAO elects a risk manager to review markets, and the DAO's votes decide. There are no independent curators.
+A Llamalend market is permissionless to deploy, but it can't lend until the Curve DAO raises its borrow cap. Risk oversight follows the model of Aave more than Morpho: the Curve DAO elects a risk manager to review markets, and the DAO's votes decide. Llamalend currently has no independent curators.
+
+<!-- TODO: recheck curator status with the team before publication -->
 
 ## Who Does What
 

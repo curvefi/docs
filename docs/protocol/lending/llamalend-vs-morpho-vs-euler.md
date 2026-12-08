@@ -16,13 +16,15 @@ As of 17 November 2026.
 | **Liquidation model** | Soft liquidation in [LLAMMA](/protocol/glossary#llamma) (Llamalend's liquidation AMM) converts collateral gradually across price bands instead of selling it at one price; hard liquidation follows if health runs out ([overview](./launch-isolated-lending-market.md#launch-steps)). | Hard liquidation by anyone once LTV exceeds LLTV, with a bonus set by the market's LLTV ([docs](https://docs.morpho.org/learn/concepts/blue/liquidation/)). | Hard liquidation through a reverse Dutch auction: the discount starts at zero and grows with the health shortfall up to a configured maximum ([docs](https://docs.euler.finance/learn/liquidations/)). |
 | **Oracle requirements** | Any contract that implements `price()` and `price_w()`; the DAO can replace it later ([parameters](./oracles-and-parameters.md#price-oracle)). | Oracle-agnostic; the creator picks the oracle at market creation ([docs](https://docs.morpho.org/learn/concepts/oracle/)). | Per-vault oracle route built from adapters such as Chainlink, Chronicle, Pyth and RedStone ([docs](https://docs.euler.finance/learn/price-oracles/)). |
 | **Interest rate model** | A monetary-policy contract chosen at deployment ([parameters](./oracles-and-parameters.md#monetary-policy)). | AdaptiveCurveIRM, the only governance-approved model ([docs](https://docs.morpho.org/learn/concepts/blue/irm/)). | Set per Euler vault, usually based on utilization ([docs](https://docs.euler.finance/learn/interest-rates/)). |
-| **Risk curation** | yRisk, the risk manager elected by the Curve DAO, reviews markets; DAO votes set the borrow cap and later changes ([roles](./risk-and-roles.md)). | Morpho vault curators set caps and allocators move lender funds across markets ([docs](https://docs.morpho.org/learn/concepts/vault-v2/)). | Euler vault governors or curators set collateral, LTVs and caps; an Euler vault can also be finalized with no governor ([docs](https://docs.euler.finance/curate/vaults/evk/overview/)). |
+| **Risk curation** | Currently, yRisk, the risk manager elected by the Curve DAO, reviews markets, and DAO votes set the borrow cap and later changes. Llamalend currently has no independent curators ([roles](./risk-and-roles.md)). <!-- TODO: recheck curator status with the team before publication --> | Morpho vault curators set caps and allocators move lender funds across markets ([docs](https://docs.morpho.org/learn/concepts/vault-v2/)). | Euler vault governors or curators set collateral, LTVs and caps; an Euler vault can also be finalized with no governor ([docs](https://docs.euler.finance/curate/vaults/evk/overview/)). |
 | **Incentives** | Curve gauges: CRV emissions after DAO approval, or direct rewards in your own token with no vote ([gauges](/protocol/gauge/overview)). | MORPHO rewards for whitelisted markets, plus custom reward programs ([docs](https://docs.morpho.org/curate/)). | Reward campaigns from Merkl, Incentra, Fuul and Turtle, plus rEUL ([docs](https://docs.euler.finance/learn/rewards/)). |
 | **Chains** | Ethereum and Optimism ([deployments](/developer/llamalend-v2/overview#deployments)). | Many EVM networks ([addresses](https://docs.morpho.org/developers/contracts/addresses/)). | Many EVM networks ([addresses](https://docs.euler.finance/build/contract-addresses/)). |
 
 ## Who Manages Risk
 
-Llamalend follows the model of Aave more than Morpho. The Curve DAO elects one risk manager, currently yRisk, to review markets and advise on changes, and DAO votes apply them. See [Llamalend Market Risk and Roles](./risk-and-roles.md).
+Llamalend follows the model of Aave more than Morpho. The Curve DAO elects one risk manager, currently yRisk, to review markets and advise on changes, and DAO votes apply them. Llamalend currently has no independent curators. See [Llamalend Market Risk and Roles](./risk-and-roles.md).
+
+<!-- TODO: recheck curator status with the team before publication -->
 
 Aave's DAO onboards risk service providers by governance vote, and they propose parameter changes for its markets ([Aave](https://aave.com/help/governance/aave-community), [onboarding vote](https://governance.aave.com/t/arfc-onboard-new-risk-service-provider/17348)).
 
@@ -32,7 +34,9 @@ Morpho has no protocol-level risk manager. Independent curators run Morpho vault
 
 - You want borrowing to start without a governance vote.
 - You need a chain where Llamalend is not deployed.
-- You want a curator or your own team to control risk parameters directly.
+- You want a curator or your own team to control risk parameters directly. Llamalend's parameters currently change through yRisk review and Curve DAO votes.
+
+  <!-- TODO: recheck curator status with the team before publication -->
 - You want several collateral tokens connected to one borrowable asset, which Euler supports through linked Euler vaults ([docs](https://docs.euler.finance/introduction/)).
 
 ## When Llamalend Fits Better
