@@ -57,7 +57,7 @@ A base pool is a Stableswap pool that the Curve DAO has approved for metapools. 
 
 <figure>
 <ThemedImage
-    alt="`create_from_pool` function interface"
+    alt="DOLA/3CRV metapool: DOLA pairs with 3CRV, the 3pool LP token, so DOLA can swap into DAI, USDC or USDT in one transaction."
     sources={{
         light: require('@site/static/img/protocol/deploy-pool/basepool-metapool.png').default,
         dark: require('@site/static/img/protocol/deploy-pool/basepool-metapool.png').default,
