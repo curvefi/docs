@@ -5,15 +5,15 @@ sidebar_label: "Incentivize a Pool or Market"
 description: Every way an issuer can fund incentives on a Curve pool or a Llamalend lending market, for liquidity providers, lenders and borrowers, including direct rewards, veCRV, vlCVX, Merkl and vote incentives.
 ---
 
-Liquidity providers (LPs) deposit where the yield is. This page lists the ways an issuer can fund or attract that yield on a Curve pool, what each route needs and when it fits. Routes appear in alphabetical order, and many issuers combine several. Lending markets take incentives too, on both the lender and the borrower side; see [Incentivize a Lending Market](#incentivize-a-lending-market).
+Liquidity providers (LPs) deposit where the yield is. This page lists the ways an issuer can fund or attract that yield on a Curve pool, what each method needs and when it fits. Methods appear in alphabetical order, and many issuers combine several. Lending markets take incentives too, on both the lender and the borrower side; see [Incentivize a Lending Market](#incentivize-a-lending-market).
 
 ## Before You Start
 
-Most routes pay LPs through the pool's **gauge**, a contract that rewards LPs who stake their LP tokens (tokens that represent a share of the pool) in it. Anyone can deploy a gauge for any pool, and it can pay your own token rewards as soon as it exists.
+Most incentive methods pay LPs through the pool's **gauge**, a contract that rewards LPs who stake their LP tokens (tokens that represent a share of the pool) in it. Anyone can deploy a gauge for any pool, and it can pay your own token rewards as soon as it exists.
 
-CRV emissions take more. The Curve DAO must first whitelist the gauge in a 7-day onchain vote, and creating that vote needs 2,500 [veCRV](/protocol/glossary#vecrv) (CRV locked for voting power). After that, the gauge earns a share of weekly CRV inflation equal to its share of veCRV gauge votes, updated every Thursday at 00:00 UTC. CRV emissions cost you nothing directly, but their value to LPs moves with the CRV price. A gauge on another chain with a full Curve deployment receives CRV through a root gauge on Ethereum, so whitelisting and voting both happen there. Its CRV arrives about a week later than on Ethereum: CRV accumulates in the root gauge for one week, then is bridged and streamed to LPs on the other chain ([Gauge Weights on L2s](/user/dao/gauge-weights#gauge-weights-on-l2s)). [Curve Lite](/protocol/glossary#curve-lite) chains get no CRV emissions. See [Whitelist a Gauge](./whitelisting-gauge.md) and [Get CRV Emissions](./guides/getting-crv-emissions.md).
+CRV emissions take more. The Curve DAO must first whitelist the gauge in a 7-day onchain vote, and creating that vote needs 2,500 [veCRV](/protocol/glossary#vecrv) (CRV locked for voting power). After that, the gauge earns a share of weekly CRV inflation equal to its share of veCRV gauge votes, updated every Thursday at 00:00 UTC. CRV emissions cost you nothing directly, but their value to LPs moves with the CRV price. A gauge on another chain with a full Curve deployment receives CRV through a root gauge on Ethereum, so whitelisting and voting both happen there. Its CRV arrives about a week later than on Ethereum: CRV accumulates in the root gauge for one week, then is bridged and streamed to LPs on the other chain ([Gauge Weights on L2s](/user/dao/gauge-weights#gauge-weights-on-l2s)). [Curve Lite](/protocol/glossary#curve-lite) deployments do not receive CRV emissions. See [Whitelist a Gauge](./whitelisting-gauge.md) and [Get CRV Emissions](./guides/getting-crv-emissions.md).
 
-| Route | Needs a gauge | Needs DAO whitelist | Who pays LPs |
+| Incentive method | Needs a gauge | Needs DAO whitelist | Who pays LPs |
 | ----- | ------------- | ------------------- | ------------ |
 | Direct rewards | Yes | No | You, in any standard token |
 | Holding veCRV | Yes | Yes | Curve, in CRV |
@@ -21,9 +21,9 @@ CRV emissions take more. The Curve DAO must first whitelist the gauge in a 7-day
 | Merkl campaigns | No | No | You, in any standard token |
 | Vote incentives | Yes | Yes | Curve, in CRV; you pay the voters |
 
-![How each route reaches LPs: holding veCRV or vlCVX (your own votes) and vote incentives (votes you pay for) both go through the gauge weight vote and pay LPs in CRV; direct rewards (through the pool gauge) and Merkl campaigns (through Merkl) pay LPs in your token. Routes through the gauge weight vote need a DAO-whitelisted gauge.](/img/protocol/gauge/incentive-routes.png)
+![How Rewards Reach LPs: holding veCRV or vlCVX (your own votes) and vote incentives (votes you pay for) both go through the gauge weight vote and pay LPs in CRV; direct rewards (through the pool gauge) and Merkl campaigns (through Merkl) pay LPs in your token. Incentives that go through the gauge weight vote need a DAO-whitelisted gauge.](/img/protocol/gauge/incentive-routes.png)
 
-## Routes
+## Incentive Methods {#routes}
 
 ### Direct Gauge Rewards
 
@@ -78,9 +78,9 @@ Your budget buys votes, and those votes direct CRV emissions to your gauge, so L
 
 ## Incentivize a Lending Market
 
-A Llamalend lending market can pay incentives to lenders, to borrowers, or both. The pool routes above work the same way for lenders, with the lender vault's gauge in place of the pool's.
+A Llamalend lending market can pay incentives to lenders, to borrowers, or both. The pool incentive methods above work the same way for lenders, with the lender vault's gauge in place of the pool's.
 
-| Who earns | Route | What it needs |
+| Who earns | Incentive method | What it needs |
 | --- | --- | --- |
 | Lenders | Direct rewards or CRV emissions through a gauge on the lender vault, where lenders stake their vault shares | A gauge for the vault; a Curve DAO whitelist vote for CRV emissions |
 | Lenders | Merkl campaigns | A reward budget |
@@ -89,9 +89,9 @@ A Llamalend lending market can pay incentives to lenders, to borrowers, or both.
 
 The LMCallback is set per market through the Configurator. See [Llamalend Parameters and Access Control](../lending/parameters-and-access-control.md) and the [LMCallback reference](/developer/llamalend-v2/lm-callback).
 
-## Combining Routes
+## Combining Incentives {#combining-routes}
 
-The routes stack on the same pool. A common pattern starts with direct rewards or a Merkl campaign while the whitelist vote runs, then adds vote incentives or owned votes once the gauge can receive CRV.
+You can combine several incentives on the same pool. A common pattern starts with direct rewards or a Merkl campaign while the whitelist vote runs, then adds vote incentives or owned votes once the gauge can receive CRV.
 
 ![A common launch sequence: direct rewards or a Merkl campaign from day 0, the 7-day DAO gauge whitelist vote on Ethereum, votes cast for the gauge (Convex and StakeDAO vote every 2 weeks), then CRV on Ethereum from the Thursday 00:00 UTC weight update after that vote round, and on other chains one week later through the root gauge.](/img/protocol/gauge/incentive-timeline.png)
 

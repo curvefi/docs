@@ -7,7 +7,7 @@ description: How Curve gauges pay CRV emissions and direct rewards to liquidity 
 
 import GuideCardGrid from '@site/src/components/GuideCardGrid';
 
-Pay incentives to every [liquidity provider](/protocol/glossary#liquidity-provider) (LP) in your pool or lending vault. Deploying a gauge is one transaction with no approval; CRV emissions add a 7-day Curve DAO vote.
+Reward users who stake their pool LP tokens or lending vault shares in a gauge. Deploying a gauge takes one transaction. Making it eligible for CRV emissions requires a 7-day DAO vote.
 
 A **gauge** is a contract that pays rewards to LPs who stake their LP tokens (tokens that represent a share of the pool) or vault tokens in it. A pool or lending vault works without one. LPs who don't stake in the gauge earn trading fees or interest, but not the gauge's rewards.
 
@@ -24,7 +24,7 @@ For every way to fund LP, lender or borrower yield, including [vote incentives](
 
 ## Why Use a Gauge
 
-Incentives give LPs a reason to deposit. More liquidity means lower [slippage](/protocol/glossary#slippage) (price impact of a trade) for anyone trading your token.
+Incentives give [liquidity providers](/protocol/glossary#liquidity-provider) (LPs) a reason to deposit. Deeper pool liquidity can reduce the price impact of a swap.
 
 Gauges also connect three groups:
 
@@ -50,4 +50,4 @@ Gauges also connect three groups:
 
 Anyone can deploy a gauge for a Curve pool or lending vault. Once deployed, it can pay direct rewards, such as your own token or a stablecoin.
 
-To receive CRV emissions, the gauge must first be whitelisted by a DAO vote. After that, its share of CRV depends on [veCRV gauge weight votes](/user/dao/gauge-weights), which update weekly. A gauge on another chain with a full Curve deployment gets CRV through a root gauge on Ethereum, which is what the DAO whitelists and veCRV votes on. CRV reaches LPs there about a week later, after it accumulates in the root gauge and is bridged. See [Gauge Weights on L2s](/user/dao/gauge-weights#gauge-weights-on-l2s). Gauges on [Curve Lite](/protocol/glossary#curve-lite) chains pay direct rewards only.
+To receive CRV emissions, the gauge must first be whitelisted by a DAO vote. After that, its share of CRV depends on [veCRV gauge weight votes](/user/dao/gauge-weights), which update weekly. A gauge on another chain with a full Curve deployment gets CRV through a root gauge on Ethereum, which is what the DAO whitelists and veCRV votes on. CRV reaches LPs there about a week later, after it accumulates in the root gauge and is bridged. See [Gauge Weights on L2s](/user/dao/gauge-weights#gauge-weights-on-l2s). Gauges on [Curve Lite](/protocol/glossary#curve-lite) deployments pay direct rewards only.

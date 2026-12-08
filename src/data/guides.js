@@ -253,7 +253,7 @@ export const ALL_GUIDES = {
   },
   HowToGetAGauge: {
     title: 'Whitelist a Gauge',
-    description: 'Learn how to get a gauge for a pool or lending market.',
+    description: 'Learn how to make an existing gauge eligible for CRV emissions.',
     image: '',
     link: '/protocol/gauge/whitelisting-gauge',
   },

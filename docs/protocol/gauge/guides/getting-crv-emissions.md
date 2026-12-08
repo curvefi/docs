@@ -17,7 +17,7 @@ Gauge weights update every Thursday at 00:00 UTC, and CRV reaches gauges on othe
 
 You need a gauge that a Curve DAO vote has whitelisted, which makes it eligible for CRV emissions.
 
-Receiving CRV costs nothing, and winning votes costs whatever your chosen route costs.
+Receiving CRV costs nothing, and winning votes costs whatever your chosen incentive method costs.
 
 Votes cast before Thursday 00:00 UTC count from that update.
 
@@ -37,9 +37,9 @@ A vote stays in place until you change it. [Voting for Gauge Weight](/user/dao/g
 
 ## Attract Other Voters
 
-1. Choose a route, such as holding [vlCVX](/protocol/glossary#vlcvx) (CVX locked for Convex voting power) or paying voters through [vote incentives](/protocol/glossary#vote-incentives) (bribes). [Incentivize a Pool or Lending Market](../incentive-routes.md) compares them.
-2. Check what that route costs in [What Curve Incentives Cost](../incentive-costs.md).
-3. Fund the route early enough that the votes land before Thursday 00:00 UTC.
+1. Choose an incentive method, such as holding [vlCVX](/protocol/glossary#vlcvx) (CVX locked for Convex voting power) or paying voters through [vote incentives](/protocol/glossary#vote-incentives) (bribes). [Incentivize a Pool or Lending Market](../incentive-routes.md) compares them.
+2. Check what that method costs in [What Curve Incentives Cost](../incentive-costs.md).
+3. Fund it early enough that the votes land before Thursday 00:00 UTC.
 
 ## Check It Worked
 
