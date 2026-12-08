@@ -15,7 +15,9 @@ A token whose value grows over time, such as a tokenized treasury, can use Stabl
 
 ## Borrowing Against Your Token
 
-A [Llamalend](../lending/launch-isolated-lending-market.md) market lets holders borrow against your token and keep it. Each market is isolated, so a loss in one market does not reach another. Liquidity providers (LPs) in a 2-coin Stableswap-NG pool can also borrow against their [LP token](/protocol/glossary#lp-token) (the token that represents a share of the pool).
+A [Llamalend](../lending/launch-isolated-lending-market.md) market lets holders borrow against your token and keep it. Each market has one borrowed asset, chosen when the market is created, such as crvUSD. Each market is isolated, so a loss in one market does not reach another. Liquidity providers (LPs) in a 2-coin Stableswap-NG pool can also borrow against their [LP token](/protocol/glossary#lp-token) (the token that represents a share of the pool).
+
+Your token does not need a lending market to trade on Curve: a pool works on its own. A market fits when holders want to borrow against the token, it has a manipulation-resistant price, and its trading liquidity is deep enough for soft liquidation. [Should You Deploy a Lending Market?](../lending/launch-isolated-lending-market.md#is-llamalend-right-for-your-token) lists the checks.
 
 ## What Holders and LPs Get
 
@@ -26,11 +28,13 @@ A [Llamalend](../lending/launch-isolated-lending-market.md) market lets holders 
 
 ## Recommended Setup
 
-| Your token | Pool | Lending | Guide |
-| --- | --- | --- | --- |
-| Tokenized treasury or credit token with a growing value | Stableswap-NG with a stablecoin, ERC-4626 or oracle token type | Against a stablecoin | [Deploy a Stableswap Pool](../pool/guides/deploy-stableswap.md) |
-| Stablecoin backed by real-world assets | Stableswap with USDC, USDT or crvUSD | Optional | [Deploy a Stableswap Pool](../pool/guides/deploy-stableswap.md) |
-| FX token paired with a different currency | FXSwap against a stablecoin | Optional | [Deploy an FXSwap Pool](../pool/guides/deploy-fxswap.md) |
+| What you want to pair | Pool | Guide |
+| --- | --- | --- |
+| A tokenized treasury or credit token whose value grows, against a stablecoin | Stableswap-NG, ERC-4626 or oracle token type | [Deploy a Stableswap Pool](../pool/guides/deploy-stableswap.md) |
+| A stablecoin backed by real-world assets, against USDC, USDT or crvUSD | Stableswap | [Deploy a Stableswap Pool](../pool/guides/deploy-stableswap.md) |
+| Two tokens for the same asset, such as two tokens that each represent an ounce of gold | Stableswap | [Deploy a Stableswap Pool](../pool/guides/deploy-stableswap.md) |
+| An FX token against a token on the same peg, such as two EUR stablecoins | Stableswap | [Deploy a Stableswap Pool](../pool/guides/deploy-stableswap.md) |
+| An FX token against a different currency, such as EUR against USD | FXSwap | [Deploy an FXSwap Pool](../pool/guides/deploy-fxswap.md) |
 
 ## Case Studies
 
