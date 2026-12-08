@@ -1,7 +1,7 @@
 ---
 title: Understanding FXSwap
 sidebar_label: Understanding FXSwap
-description: How Curve's FXSwap AMM serves pairs priced on an external price source, such as FX rates, using concentrated pricing, pool-oracle-guided recentering and refuels.
+description: How Curve's FXSwap AMM serves pairs whose exchange rate moves with the wider market, such as FX pairs, using concentrated pricing, pool-oracle-guided recentering and refuels.
 ---
 
 import ThemedImage from '@theme/ThemedImage'
@@ -30,7 +30,7 @@ As with all Curve AMM pools, providing liquidity in FXSwap is completely passive
 
 **Cryptoswap** pools are designed to be self-sufficient, relying on trading profit to support recentering. This model fits assets for which the Cryptoswap pool contributes materially to price discovery.
 
-For pairs whose reference price comes primarily from external venues, such as fiat FX, BTC, or ETH, the pool instead needs to keep concentrated liquidity connected to that external price. This is the design problem **FXSwap** addresses.
+For pairs whose reference price comes primarily from external venues, such as fiat FX, BTC, or ETH, the pool instead needs to keep concentrated liquidity connected to that market price. This is the design problem **FXSwap** addresses.
 
 **FXSwap** introduces **refuels** so you can supply an explicit budget for recentering rather than relying only on accumulated trading profit. Refuels do not set the price or guarantee that the pool remains balanced; they help pay for the pool's normal recentering process.
 
@@ -63,7 +63,7 @@ The video shows the priority between available refuel shares and the normal prof
 
 ## Recommended Pairs {#recommended-markets}
 
-FXSwap is best suited to pairs with a reliable external price source, sufficient external depth for arbitrage, and a sustainable budget for the desired concentration. Lower-volatility pairs generally require less recentering, but volatility alone does not determine suitability.
+FXSwap is best suited to pairs with a reliable market price on other venues, sufficient external depth for arbitrage, and a sustainable budget for the desired concentration. Lower-volatility pairs generally require less recentering, but volatility alone does not determine suitability.
 
 It is generally not recommended to use FXSwap for primary price discovery. For example, YieldBasis uses FXSwap for its externally priced `BTC/crvUSD` pools, but a standard Cryptoswap pool for `YB/crvUSD`, where the Curve pool contributes to the governance token's primary price discovery.
 

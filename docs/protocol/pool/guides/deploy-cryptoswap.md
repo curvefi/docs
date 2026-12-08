@@ -90,7 +90,7 @@ The pool concentrates liquidity around the starting price, so set it close to th
 - The creation transaction appears in your wallet's history and on the chain's block explorer.
 - Once the pool holds liquidity and is indexed, the Curve Prices API returns it at `https://prices.curve.finance/v1/pools/<network>/<pool address>`, and it appears in the pool list.
 
-If the pool doesn't show up or its liquidity drifts from the external price, see [Troubleshooting Curve Pools](../troubleshooting.md).
+If the pool doesn't show up or its liquidity drifts from the market price, see [Troubleshooting Curve Pools](../troubleshooting.md).
 
 ## Next Step
 

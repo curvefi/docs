@@ -88,7 +88,7 @@ Nobody approves it. Only CRV emissions need a Curve DAO vote, after you deploy a
 - Its Advanced Details link to a **Manage pool** page, where you set up refuels.
 - Once the pool holds liquidity and is indexed, the Curve Prices API returns it at `https://prices.curve.finance/v1/pools/<network>/<pool address>`.
 
-If the pool drifts from the external price, see [Troubleshooting Curve Pools](../troubleshooting.md#an-fxswap-pool-drifts-from-the-market-price).
+If the pool drifts from the market price, see [Troubleshooting Curve Pools](../troubleshooting.md#an-fxswap-pool-drifts-from-the-market-price).
 
 ## Next Step
 

@@ -81,4 +81,4 @@ To stop a stream, find it in **Pool Streams** and select **Cancel**. You get bac
 
 ## Next Step
 
-[Troubleshooting Curve Pools](../troubleshooting.md#an-fxswap-pool-drifts-from-the-market-price) covers what to do if the pool still drifts from the external price.
+[Troubleshooting Curve Pools](../troubleshooting.md#an-fxswap-pool-drifts-from-the-market-price) covers what to do if the pool still drifts from the market price.

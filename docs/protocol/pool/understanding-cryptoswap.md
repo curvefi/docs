@@ -172,7 +172,7 @@ This efficiency stands in contrast to classic AMMs with the `x*y=k` invariant, w
 
 ## Stale Pools
 
-Because a pool won't rebalance at a loss to LPs, a large price move can leave its liquidity stuck away from the external price. [Troubleshooting Curve Pools](./troubleshooting.md#cryptoswap-liquidity-is-stale) explains how to spot a stale pool, prevent it with parameters and fix it.
+Because a pool won't rebalance at a loss to LPs, a large price move can leave its liquidity stuck away from the market price. [Troubleshooting Curve Pools](./troubleshooting.md#cryptoswap-liquidity-is-stale) explains how to spot a stale pool, prevent it with parameters and fix it.
 
 ## Why Not Use Stableswap with an External Oracle?
 

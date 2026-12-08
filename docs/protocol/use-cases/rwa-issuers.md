@@ -9,7 +9,7 @@ Issuers of tokenized real-world assets (RWAs), such as treasuries, credit, commo
 
 ## Liquidity Without a Listing Process
 
-You deploy the pool yourself, with no approval and no fee beyond gas. The pool type depends on how your asset is priced. [Stableswap](../pool/understanding-stableswap.md) fits tokens that hold a stable value against a stablecoin. [FXSwap](../pool/understanding-fxswap.md) fits pairs whose price is set by an external price source, such as FX rates.
+You deploy the pool yourself, with no approval and no fee beyond gas. The pool type depends on what you want to pair your token with. [Stableswap](../pool/understanding-stableswap.md) fits two assets that hold a stable value relative to each other, such as two tokens that each represent an ounce of gold. [FXSwap](../pool/understanding-fxswap.md) fits a pair whose exchange rate moves with the wider market, such as EUR/USD.
 
 A token whose value grows over time, such as a tokenized treasury, can use Stableswap-NG's [ERC-4626](/protocol/glossary#erc-4626) (the standard yield-bearing deposit token) or rate-oracle token types and trade at its current rate.
 
@@ -30,7 +30,7 @@ A [Llamalend](../lending/launch-isolated-lending-market.md) market lets holders 
 | --- | --- | --- | --- |
 | Tokenized treasury or credit token with a growing value | Stableswap-NG with a stablecoin, ERC-4626 or oracle token type | Against a stablecoin | [Deploy a Stableswap Pool](../pool/guides/deploy-stableswap.md) |
 | Stablecoin backed by real-world assets | Stableswap with USDC, USDT or crvUSD | Optional | [Deploy a Stableswap Pool](../pool/guides/deploy-stableswap.md) |
-| FX token or asset with an external reference price | FXSwap against a stablecoin | Optional | [Deploy an FXSwap Pool](../pool/guides/deploy-fxswap.md) |
+| FX token paired with a different currency | FXSwap against a stablecoin | Optional | [Deploy an FXSwap Pool](../pool/guides/deploy-fxswap.md) |
 
 ## Case Studies
 

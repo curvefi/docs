@@ -2,7 +2,7 @@
 id: troubleshooting
 title: Troubleshooting Curve Pools
 sidebar_label: Troubleshooting
-description: Fixes for common Curve pool problems after deployment, including pools hidden from the list, default token logos, skewed Stableswap balances, stale Cryptoswap liquidity and FXSwap pools drifting from the external price.
+description: Fixes for common Curve pool problems after deployment, including pools hidden from the list, default token logos, skewed Stableswap balances, stale Cryptoswap liquidity and FXSwap pools drifting from the market price.
 ---
 
 import ThemedImage from '@theme/ThemedImage'
@@ -72,9 +72,9 @@ Parameters set at deployment are the main defense. A higher `gamma` and a lower 
 2. **Seed a new pool.** This works mainly if you own most of the pool's liquidity. Deploy a pool with better parameters and, if there is one, have the old gauge killed.
 3. **Generate volume.** Large trades, often funded with [flash loans](/protocol/glossary#flash-loan) (borrowed and repaid in one transaction), can earn enough fees for the pool to rebalance. This costs money, needs careful simulation and can be undone by the next price move. Treat it as a last resort.
 
-## An FXSwap Pool Drifts From the External Price {#an-fxswap-pool-drifts-from-the-market-price}
+## An FXSwap Pool Drifts From the Market Price {#an-fxswap-pool-drifts-from-the-market-price}
 
-FXSwap recenters using a refuel budget. When the budget runs out, the pool can lag the external price. Add refuels on the pool's **Manage pool** page in the Curve app, linked from its Advanced Details, or schedule them with [Automate FXSwap Refuels](./guides/donation-streamer.md). The Manage pool page also charts recent refuels and the pool's price scale. See [Understanding FXSwap](./understanding-fxswap.md#refuels) for how refuels are spent.
+FXSwap recenters using a refuel budget. When the budget runs out, the pool can lag the market price. Add refuels on the pool's **Manage pool** page in the Curve app, linked from its Advanced Details, or schedule them with [Automate FXSwap Refuels](./guides/donation-streamer.md). The Manage pool page also charts recent refuels and the pool's price scale. See [Understanding FXSwap](./understanding-fxswap.md#refuels) for how refuels are spent.
 
 ## Related
 
