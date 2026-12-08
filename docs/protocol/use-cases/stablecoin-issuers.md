@@ -9,7 +9,11 @@ Stablecoin issuers use Curve to hold their [peg](/protocol/glossary#peg) (the pr
 
 ## A Pool Built Around Your Peg
 
+Curve has two pool types for stablecoins: Stableswap for tokens on the same peg, and FXSwap for a pair across two currencies.
+
 A [Stableswap](../pool/understanding-stableswap.md) pool concentrates liquidity around the peg, so large trades move the price very little. Liquidity providers (LPs) don't set ranges, and their liquidity stays in place when the price moves. Every pool also records a [pool oracle](/protocol/glossary#pool-oracle) (an exponential moving average, or EMA, of its price) that lending protocols and dashboards can read as a peg signal.
+
+A cross-currency pair, such as a EUR stablecoin against a USD stablecoin, has no fixed price between its tokens: the exchange rate moves with the wider market. An [FXSwap](../pool/understanding-fxswap.md) pool concentrates liquidity around the current rate and recenters it as the rate moves, which a Stableswap pool built for a fixed peg does not do.
 
 ## Savings and Yield-Bearing Versions
 
