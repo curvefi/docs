@@ -5,7 +5,7 @@ sidebar_label: "Automate Refuels"
 description: How to schedule FXSwap refuels with the DonationStreamer contract, so tokens reach a pool's refuel buffer each period without manual top-ups.
 ---
 
-When you finish, a refuel stream sends tokens to your FXSwap pool's refuel buffer on a schedule you set, and executes without your involvement.
+To keep your FXSwap pool's refuel buffer funded without manual top-ups, set up a refuel stream that sends tokens on a schedule you choose.
 
 Setting up a stream takes one approval per token and one transaction. An automated bot executes due refuels every 8 hours.
 

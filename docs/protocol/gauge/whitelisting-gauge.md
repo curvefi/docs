@@ -5,7 +5,7 @@ sidebar_label: "Whitelist a Gauge"
 description: How to get a Curve gauge whitelisted for CRV emissions through a Curve DAO vote, what the vote needs and which tokens the DAO generally rejects.
 ---
 
-When you finish, your gauge is in the `GaugeController` and holders of [veCRV](/protocol/glossary#vecrv) (CRV locked for voting power) can vote CRV emissions to it.
+To make your gauge eligible for CRV emissions, get it added to the `GaugeController` through a Curve DAO vote. Holders of [veCRV](/protocol/glossary#vecrv) (CRV locked for voting power) can then vote emissions to it.
 
 The Curve DAO vote runs for 7 days, and creating it needs 2,500 veCRV.
 

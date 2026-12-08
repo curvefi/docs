@@ -8,7 +8,7 @@ description: Step-by-step guide to deploying a Curve Stableswap pool for up to e
 import ThemedImage from '@theme/ThemedImage';
 import ButtonGrid from '@site/src/components/ButtonGrid';
 
-When you finish, a Stableswap pool for your pegged tokens is live onchain and holds its first liquidity.
+To give your pegged tokens a low-slippage market on Curve, deploy a Stableswap pool and seed its first liquidity.
 
 Deploying the pool is one transaction, and seeding it is another. Getting CRV emissions later adds a 7-day Curve DAO vote.
 

@@ -5,7 +5,7 @@ sidebar_label: "Quickstart: Lend"
 description: Supply the borrowed token to a Llamalend v2 market from code with viem, using the market's ERC-4626 vault, previewDeposit and deposit.
 ---
 
-When you finish, your account holds shares of a Llamalend market's vault and earns the interest borrowers pay.
+To earn the interest borrowers pay on a Llamalend market, deposit its borrowed token into the market's vault. This quickstart does it from code.
 
 Two transactions: an approval and the deposit.
 

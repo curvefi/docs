@@ -5,7 +5,7 @@ sidebar_label: "After Deploying a Lending Market"
 description: "What a Llamalend market needs after deployment: activation, lender liquidity, ERC-4626 and borrower integrations, monitoring and incentives."
 ---
 
-When you finish, your market holds lender liquidity, shows correctly on curve.finance and has monitoring with an owner for each alert.
+After you deploy a lending market, seed lender liquidity, check that it shows correctly on curve.finance and set up monitoring with an owner for each alert, so borrowers find liquidity and problems reach someone.
 
 Seeding and monitoring start as soon as you set them up. CRV emissions for lenders add a 7-day Curve DAO vote after you deploy a gauge.
 

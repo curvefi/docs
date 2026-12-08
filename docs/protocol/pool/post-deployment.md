@@ -5,7 +5,7 @@ sidebar_label: "After Deploying a Pool"
 description: "What to do after deploying a Curve pool: seed initial liquidity, check integrations, submit the token logo, deploy a gauge, add refuels and plan incentives."
 ---
 
-When you finish, your pool holds liquidity, shows your token's logo, has a [gauge](/protocol/glossary#gauge) (the contract that streams rewards to liquidity providers) for rewards and has a plan for incentives.
+After you deploy a pool, seed its first liquidity, submit your token's logo and deploy a [gauge](/protocol/glossary#gauge) (the contract that streams rewards to liquidity providers), so the pool can take trades, shows correctly in the Curve app and can pay rewards.
 
 Most steps take one transaction or one pull request. CRV emissions, if you want them, add a 7-day Curve DAO vote.
 

@@ -5,7 +5,7 @@ sidebar_label: "Quickstart: Deploy a Pool"
 description: Deploy a Curve Stableswap-NG plain pool and its gauge from code with viem, using the factory's deploy_plain_pool and deploy_gauge functions on Ethereum.
 ---
 
-When you finish, a Stableswap-NG pool and its [gauge](/protocol/glossary#gauge) (the contract that pays incentives to the pool's liquidity providers) exist onchain, deployed from your script or [multisig](/protocol/glossary#multisig) (a wallet that needs several signers to act).
+To deploy a Curve pool from a script or a [multisig](/protocol/glossary#multisig) (a wallet that needs several signers to act), call the Stableswap-NG factory from code. This quickstart deploys a pool and its [gauge](/protocol/glossary#gauge) (the contract that pays incentives to the pool's liquidity providers).
 
 Two transactions: one for the pool and one for the gauge.
 

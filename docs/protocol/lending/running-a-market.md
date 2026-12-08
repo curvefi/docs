@@ -5,7 +5,7 @@ sidebar_label: "Run a Lending Market"
 description: How a live Llamalend market is monitored, how its parameters change through yRisk review and Curve DAO votes, how it is wound down, and what the Emergency DAO can do.
 ---
 
-When you finish, a change you proposed for your live market has passed yRisk review and a Curve DAO vote and is set onchain.
+To change a parameter on your live market, take the change through yRisk review and a Curve DAO vote. It is set onchain when the vote executes.
 
 Each change takes a 7-day DAO ownership vote, unless the DAO has assigned your market a market-specific admin.
 

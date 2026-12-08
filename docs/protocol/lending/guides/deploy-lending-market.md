@@ -5,7 +5,7 @@ sidebar_label: "Deploy a Lending Market"
 description: Step-by-step guide to deploying a Llamalend v2 market through the LendFactory, verifying it and activating borrowing through a Curve DAO vote.
 ---
 
-When you finish, your Llamalend v2 market is registered in the LendFactory and open to borrowers.
+To let holders borrow against your token, deploy a Llamalend v2 market through the LendFactory and open it to borrowers with a Curve DAO vote.
 
 Deploying the market is one transaction. Opening it to borrowers adds a 7-day Curve DAO vote that raises its borrow cap from zero.
 

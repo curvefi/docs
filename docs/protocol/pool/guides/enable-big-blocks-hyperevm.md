@@ -5,9 +5,7 @@ sidebar_label: "Enable Big Blocks on HyperEVM"
 description: How to enable large blocks for your wallet on HyperEVM, which is required to deploy Curve pools and gauges there.
 ---
 
-
-
-When you finish, your wallet sends transactions in HyperEVM's large blocks, so it can deploy Curve pools and gauges there.
+To deploy a Curve pool or gauge on HyperEVM, enable big blocks for the wallet you'll deploy from.
 
 It takes two transactions: one bridge and one signature to switch block size.
 

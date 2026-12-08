@@ -8,7 +8,7 @@ description: Step-by-step guide to deploying a Curve Cryptoswap pool for two or 
 import ThemedImage from '@theme/ThemedImage';
 import ButtonGrid from '@site/src/components/ButtonGrid';
 
-When you finish, a Cryptoswap pool for two or three volatile tokens is live onchain and holds its first liquidity.
+To give two or three volatile tokens a market on Curve, deploy a Cryptoswap pool and seed its first liquidity.
 
 Deploying the pool is one transaction, and seeding it is another. Getting CRV emissions later adds a 7-day Curve DAO vote.
 

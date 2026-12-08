@@ -8,7 +8,7 @@ description: Step-by-step guide to deploying a Curve FXSwap pool for two low-vol
 import ThemedImage from '@theme/ThemedImage';
 import ButtonGrid from '@site/src/components/ButtonGrid';
 
-When you finish, an FXSwap pool for two low-volatility assets is live onchain, holds its first liquidity and can take refuels.
+To give a pair whose exchange rate moves with the wider market, such as EUR/USD, a market on Curve, deploy an FXSwap pool and seed its first liquidity.
 
 Deploying the pool is one transaction, and seeding it is another. Refuels and CRV emissions come after; CRV emissions add a 7-day Curve DAO vote.
 
