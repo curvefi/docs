@@ -19,6 +19,20 @@ This page lists the steps for taking a token from no liquidity to a Curve pool w
 | Gauge receives CRV | veCRV holders, through gauge weight votes | From the next Thursday 00:00 UTC update after votes are cast |
 | CRV reaches a gauge on another chain with a full Curve deployment (not Curve Lite) | Automatic, through the root gauge | About one more week |
 
+## Lending Market Timeline
+
+From the first proposal to the point holders can borrow. [Deploy and Run a Lending Market](./lending/launch-isolated-lending-market.md#launch-steps) explains each step.
+
+| Step | Who acts | Time |
+| --- | --- | --- |
+| Post the market proposal on the [Curve governance forum](https://gov.curve.finance/) | You | Before the risk review |
+| Risk review of the oracle, parameters and proposed borrow cap | yRisk | Varies |
+| Deploy the market with the LendFactory ([guide](./lending/guides/deploy-lending-market.md)) | You | One transaction |
+| Create the Curve DAO vote to raise the borrow cap above zero | Any holder of 2,500 veCRV, or someone you ask ([Governance Proposals](/user/dao/proposals)) | One transaction |
+| Vote on the borrow cap | veCRV holders | 7 days |
+| Execute the passed vote | Anyone | One transaction |
+| Borrowing opens | Borrowers | From execution, once lenders have deposited the borrowed token |
+
 The diagram shows a common incentive sequence after the gauge exists.
 
 ![A common launch sequence: direct rewards or a Merkl campaign from day 0, the 7-day DAO gauge whitelist vote on Ethereum, votes cast for the gauge (Convex and StakeDAO vote every 2 weeks), then CRV on Ethereum from the Thursday 00:00 UTC weight update after that vote round, and on other chains one week later through the root gauge.](/img/protocol/gauge/incentive-timeline.png)
