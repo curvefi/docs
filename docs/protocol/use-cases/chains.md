@@ -7,7 +7,7 @@ description: How chain and L2 teams bring Curve to their network with Curve Lite
 
 Give your chain Curve's stable and volatile swapping from day one with Curve Lite. It takes a chain that meets the curve-core requirements and a conversation with the Curve team before you deploy.
 
-The deployment is owned by the Curve DAO. Its gauges (the contracts that pay incentives to liquidity providers, or LPs) pay rewards in tokens that issuers choose. Curve Lite chains do not receive CRV emissions.
+The deployment is owned by the Curve DAO. Its gauges (the contracts that pay incentives to liquidity providers, or LPs) pay rewards in tokens that issuers choose. Curve Lite deployments do not receive CRV emissions.
 
 ## What Curve Lite Deploys
 
@@ -25,7 +25,7 @@ The deployment scripts are open source in [curvefi/curve-core](https://github.co
 
 ## What Projects on Your Chain Get
 
-Anyone on your chain can deploy pools on the same terms, with no listing approval. Traders get low-slippage swaps (little price movement per trade) for pegged assets (tokens that track a reference price, such as $1), and LPs earn fees without managing ranges.
+Anyone on your chain can launch efficient markets for stablecoins, LSTs, tokenized real-world assets and FX pairs. These markets can support low-slippage swaps, and LPs earn fees without managing ranges.
 
 ## How to Bring Curve to Your Chain
 
@@ -33,9 +33,9 @@ Contact the Curve team in [Telegram](https://t.me/curvefi) or [Discord](https://
 
 A Curve Lite deployment needs:
 
-- an EVM chain with Multicall3 deployed;
-- a wrapped native token;
-- an OP Stack, Arbitrum Orbit, Polygon CDK, Taiko or non-rollup chain. zkSync-based chains are not fully supported.
+- An EVM-compatible L1 or a supported rollup, such as OP Stack, Arbitrum Orbit, Polygon CDK or Taiko. zkSync-based chains are not fully supported.
+- Multicall3 deployed on the chain.
+- A suitable cross-chain messaging protocol, such as LayerZero or Chainlink CCIP, to relay DAO decisions from Ethereum.
 
 The [curve-core README](https://github.com/curvefi/curve-core) has the full requirements.
 
