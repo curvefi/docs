@@ -151,6 +151,12 @@ The pool's own moving-average price, recorded onchain. See [Curve vs Concentrate
 
 The price a lending market uses to value collateral. See [Llamalend Oracles & Parameters](./lending/oracles-and-parameters.md#price-oracle).
 
+### PropAMM {#propamm}
+
+Also written pAMM. Curve is piloting propAMM pools with market makers. See [FXSwap for Market Makers](./pool/fxswap-market-makers.md#propamm-pilots).
+
+<!-- TODO: definition of propAMM / pAMM from Michael K. -->
+
 ### Rate Oracle {#rate-oracle}
 
 A contract that reports the redemption rate of a yield-bearing token, used by Stableswap pools. See [Deploy a Stableswap Pool](./pool/guides/deploy-stableswap.md#oracle-based-tokens).

@@ -55,6 +55,10 @@ export default {
                         },
                         {
                             type: 'doc',
+                            id: 'pool/fxswap-market-makers',
+                        },
+                        {
+                            type: 'doc',
                             id: 'pool/compare-amm',
                         },
                     ],
