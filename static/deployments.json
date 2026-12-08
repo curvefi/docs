@@ -21,7 +21,6 @@
     "optimism": "https://optimistic.etherscan.io/address/",
     "gnosis": "https://gnosisscan.io/address/",
     "gnosis-chain": "https://gnosisscan.io/address/",
-    "moonbeam": "https://moonscan.io/address/",
     "celo": "https://celoscan.io/address/",
     "zksync": "https://explorer.zksync.io/address/",
     "zksync-era": "https://explorer.zksync.io/address/",
@@ -59,7 +58,8 @@
       "agent-ownership": "0x40907540d8a6C65c637785e8f8B742ae6b0b9968",
       "agent-parameter": "0x4EEb3bA4f221cA16ed4A0cC7254E2E32DF948c5f",
       "emergency-dao": "0x467947EE34aF926cF1DCac093870f613C96B1E0c",
-      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD"
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-dao": {
       "keepers": {
@@ -227,7 +227,8 @@
       "scrvUSD": "0xEfB6601Df148677A338720156E2eFd3c5Ba8809d"
     },
     "dao": {
-      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD"
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
       "l1-broadcaster": "0xb7b0FF38E0A01D798B5cd395BbA6Ddb56A323830",
@@ -324,7 +325,8 @@
   "aurora": {
     "tokens": {},
     "dao": {
-      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD"
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
       "l1-broadcaster": "0x7BA33456EC00812C6B6BB6C1C3dfF579c34CC2cc",
@@ -394,7 +396,8 @@
       "scrvUSD": "0xA3ea433509F7941df3e33857D9c9f212Ad4A4e64"
     },
     "dao": {
-      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD"
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
       "l1-broadcaster": "0x7BA33456EC00812C6B6BB6C1C3dfF579c34CC2cc",
@@ -484,7 +487,8 @@
       "scrvUSD": "0x646a737b9b6024e49f5908762b3ff73e65b5160c"
     },
     "dao": {
-      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD"
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
       "l1-broadcaster": "0xCb843280C5037ACfA67b8D4aDC71484ceD7C48C9",
@@ -568,7 +572,8 @@
       "scrvUSD": "0x0094Ad026643994c8fB2136ec912D508B15fe0E5"
     },
     "dao": {
-      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD"
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
       "l1-broadcaster": "0x7BA33456EC00812C6B6BB6C1C3dfF579c34CC2cc",
@@ -656,7 +661,8 @@
       "crv": "0x75184c282e55a7393053f0b8f4f3e7beae067fdc"
     },
     "dao": {
-      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD"
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
       "l1-broadcaster": "0x7BA33456EC00812C6B6BB6C1C3dfF579c34CC2cc",
@@ -725,7 +731,8 @@
       "crv": "0x004A476B5B76738E34c86C7144554B9d34402F13"
     },
     "dao": {
-      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD"
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
       "l1-broadcaster": "0x7BA33456EC00812C6B6BB6C1C3dfF579c34CC2cc",
@@ -795,7 +802,8 @@
       "scrvUSD": "0x5191946500e75f0A74476F146dF7d386e52961d9"
     },
     "dao": {
-      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD"
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
       "l1-broadcaster": "0x7BA33456EC00812C6B6BB6C1C3dfF579c34CC2cc",
@@ -877,7 +885,8 @@
       "scrvUSD": "0xaB94C721040b33aA8b0b4D159Da9878e2a836Ed0"
     },
     "dao": {
-      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD"
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
       "l1-broadcaster": "0xE0fE4416214e95F0C67Dc044AAf1E63d6972e0b9",
@@ -963,7 +972,8 @@
       "crvUSD": "0xaBEf652195F98A91E490f047A5006B71c85f058d"
     },
     "dao": {
-      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD"
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
       "l1-broadcaster": "0x7BA33456EC00812C6B6BB6C1C3dfF579c34CC2cc",
@@ -1045,7 +1055,8 @@
   "hyperliquid": {
     "tokens": {},
     "dao": {
-      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD"
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
       "l1-broadcaster": "0x7BA33456EC00812C6B6BB6C1C3dfF579c34CC2cc",
@@ -1110,7 +1121,8 @@
       "crvUSD": "0x39fec550CC6DDCEd810eCCfA9B2931b4B5f2344D"
     },
     "dao": {
-      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD"
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
       "l1-broadcaster": "0x7BA33456EC00812C6B6BB6C1C3dfF579c34CC2cc",
@@ -1179,7 +1191,8 @@
       "crvUSD": "0x98B4029CaBEf7Fd525A36B0BF8555EC1d42ec0B6"
     },
     "dao": {
-      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD"
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
       "l1-broadcaster": "0x7BA33456EC00812C6B6BB6C1C3dfF579c34CC2cc",
@@ -1254,7 +1267,8 @@
       "crvUSD": "0x0994206dfe8de6ec6920ff4d779b0d950605fb53"
     },
     "dao": {
-      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD"
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
       "l1-broadcaster": "0x7BA33456EC00812C6B6BB6C1C3dfF579c34CC2cc",
@@ -1321,7 +1335,8 @@
   "monad": {
     "tokens": {},
     "dao": {
-      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD"
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
       "l1-broadcaster": "0x7BA33456EC00812C6B6BB6C1C3dfF579c34CC2cc",
@@ -1375,40 +1390,6 @@
       }
     }
   },
-  "moonbeam": {
-    "tokens": {},
-    "x-gov": {
-      "l1-broadcaster": "0x7BA33456EC00812C6B6BB6C1C3dfF579c34CC2cc",
-      "l2-relayer": "0x3c0a405E914337139992625D5100Ea141a9C4d11",
-      "ownership-agent": "0x2eB4CDC05fe72f6027c7cA989B1cC8Bfc298F155",
-      "parameter-agent": "0x549dE2e0275c2586C2463a7b2893fbFdf7587B96",
-      "emergency-agent": "0x527CBD2D178a855B47de44Df54cf202Eb62EF8Af",
-      "vault": "0x3d8EADb739D1Ef95dd53D718e4810721837c69c1",
-      "agent": "0xE5De15A9C9bBedb4F5EC13B131E61245f2983A69",
-      "verifier": "0x90be751c412970De0606bf0c60a6fb2AFC23fE2F"
-    },
-    "x-dao": {},
-    "curve-block-oracle": {
-      "block-oracle": "0xb10cface698eBbEeda6Fd1aC3e1687a8a3f5c5Df",
-      "header-verifier": "0xb10CdEc0dE69a227307053bEbBFd80864B71ec27",
-      "lz-block-relay": "0xfacefeed69e0eb9dB6Ad8Cb0883fC45Df7561Dc2",
-      "mainnet-block-view": "0xb10cface00696B1390875DB2a0113B3ab99752a4"
-    },
-    "gauges": {
-      "child-gauge-factory": "0xe35A879E5EfB4F1Bb7F70dCF3250f2e19f096bd8"
-    },
-    "vecrv": {},
-    "fees": {
-      "fee-receiver": "0x114C4042B11a2b16F58Fe1BFe847589a122F678a"
-    },
-    "integrations": {},
-    "amm": {
-      "stableswap": {},
-      "twocrypto": {},
-      "tricrypto": {},
-      "router & zap": {}
-    }
-  },
   "optimism": {
     "tokens": {
       "crv": "0x0994206dfE8De6Ec6920FF4D779B0d950605Fb53",
@@ -1416,7 +1397,8 @@
       "scrvUSD": "0x289f635106d5b822a505b39ac237a0ae9189335b"
     },
     "dao": {
-      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD"
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
       "l1-broadcaster": "0x8e1e5001C7B8920196c7E3EdF2BCf47B2B6153ff",
@@ -1495,7 +1477,7 @@
       "lending-factory": "0x5F94073E3f51c1FFf92ffc6b4B06b7Af193B3640",
       "amm-blueprint": "0xa6E2E6A65059B3D0aCfEAfa9B42C0f9241Fc103D",
       "controller-blueprint": "0x8637402cCd776A3991e04576DD24e00d9009550E",
-      "controller-view-blueprint": "0xc78005eB53Fa2E914f9E26373a8B05D8cA10f0e0",
+      "controller-view-blueprint": "0xC78005Eb53Fa2E914F9E26373a8B05D8Ca10F0E0",
       "vault-blueprint": "0x9dEe3FcCEa37902F843e6E9c4AF0f158b192F749",
       "configurator": "0xd36c590531cAF5F620C57Faf5827Ce8E7f6E5Bec",
       "leverage-zap-v2": "0xdbeBDaE6f2D47B553B984E4091693824cf38584a",
@@ -1509,7 +1491,8 @@
   "plasma": {
     "tokens": {},
     "dao": {
-      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD"
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
       "l1-broadcaster": "0x7BA33456EC00812C6B6BB6C1C3dfF579c34CC2cc",
@@ -1576,7 +1559,8 @@
   "plume": {
     "tokens": {},
     "dao": {
-      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD"
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
       "l1-broadcaster": "0x7BA33456EC00812C6B6BB6C1C3dfF579c34CC2cc",
@@ -1645,7 +1629,8 @@
       "crvUSD": "0xc4Ce1D6F5D98D65eE25Cf85e9F2E9DcFEe6Cb5d6"
     },
     "dao": {
-      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD"
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
       "l1-broadcaster": "0x7BA33456EC00812C6B6BB6C1C3dfF579c34CC2cc",
@@ -1741,7 +1726,8 @@
       "scrvUSD": "0xb5f0edecff09081354db252ceec000b213186fac"
     },
     "dao": {
-      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD"
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
       "l1-broadcaster": "0x7BA33456EC00812C6B6BB6C1C3dfF579c34CC2cc",
@@ -1827,6 +1813,10 @@
   },
   "stable": {
     "tokens": {},
+    "dao": {
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
+    },
     "x-gov": {
       "vault": "0x193110Ce1542d7371e1515BD6A2E470fDefc310D",
       "ownership-agent": "",
@@ -1877,7 +1867,8 @@
   "tac": {
     "tokens": {},
     "dao": {
-      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD"
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
       "l1-broadcaster": "0x7BA33456EC00812C6B6BB6C1C3dfF579c34CC2cc",
@@ -1948,7 +1939,8 @@
       "scrvUSD": "0x8c74d11da5E6cE0498cd280F9209dFB0C5e048A7"
     },
     "dao": {
-      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD"
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
       "l1-broadcaster": "0x05A3a7B57Cb60419fF0B087e9EAE8469c28aC8CD",
@@ -2013,7 +2005,8 @@
   "unichain": {
     "tokens": {},
     "dao": {
-      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD"
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
       "vault": "0xf3A431008396df8A8b2DF492C913706BDB0874ef",
@@ -2073,7 +2066,8 @@
       "crvUSD": "0xda8f4eb4503acf5dec5420523637bb5b33a846f6"
     },
     "dao": {
-      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD"
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
       "l1-broadcaster": "0x9D9e70CA10fE911Dee9869F21e5ebB24A9519Ade",
@@ -2141,7 +2135,8 @@
       "scrvUSD": "0x3d8EADb739D1Ef95dd53D718e4810721837c69c1"
     },
     "dao": {
-      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD"
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
       "l1-broadcaster": "0x7BA33456EC00812C6B6BB6C1C3dfF579c34CC2cc",
@@ -2210,7 +2205,10 @@
   },
   "robinhood": {
     "tokens": {},
-    "dao": {},
+    "dao": {
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
+    },
     "x-gov": {
       "vault": "0x193110Ce1542d7371e1515BD6A2E470fDefc310D"
     },
@@ -2265,7 +2263,10 @@
   },
   "arc": {
     "tokens": {},
-    "dao": {},
+    "dao": {
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
+      "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
+    },
     "x-gov": {
       "vault": "0x193110Ce1542d7371e1515BD6A2E470fDefc310D"
     },
@@ -2313,8 +2314,6 @@
       },
       "router & zap": {
         "router": "0xFF5Cb29241F002fFeD2eAa224e3e996D24A6E8d1",
-        "stable-calc-zap": "",
-        "crypto-calc-zap": "",
         "deposit-and-stake-zap": "0xB2Be7692B07b640C9f2ee1187cee2fAec741F872",
         "meta-zap-ng": "0x2AF43209B366A4491CCe0A97C5a7B6059fd21295"
       }
