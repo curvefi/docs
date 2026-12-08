@@ -1814,6 +1814,7 @@
   "stable": {
     "tokens": {},
     "dao": {
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
       "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
@@ -2205,6 +2206,7 @@
   "robinhood": {
     "tokens": {},
     "dao": {
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
       "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
@@ -2262,6 +2264,7 @@
   "arc": {
     "tokens": {},
     "dao": {
+      "emergency-dao-multisig": "0x6d447e544D01a59cb0774763bf15526574CffFeD",
       "unified-owner-proxy": "0xeDA010c47aeF0574fe98D02B0de3648f81Daf149"
     },
     "x-gov": {
