@@ -1,6 +1,6 @@
 # GaugeFactory
 
-The `GaugeFactory` contract is used to deploy liquidity gauges for Curve pools on the Ethereum mainnet. Once a liquidity gauge is deployed, it can be added to the `GaugeController` via DAO voting. If successful, the gauge becomes eligible to receive CRV emissions, allowing users to stake their LP tokens to earn CRV rewards.
+The `GaugeFactory` contract is used to deploy liquidity gauges for Curve pools on the Ethereum mainnet. Once a liquidity gauge is deployed, it can be added to the `GaugeController` through a DAO vote or through the [`CurveGaugeLister`](../listing/gauge-lister.md). Once added, the gauge becomes eligible to receive CRV emissions, allowing users to stake their LP tokens to earn CRV rewards.
 
 :::vyper[`GaugeFactory.vy`]
 
