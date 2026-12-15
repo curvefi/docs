@@ -57,6 +57,15 @@ export default {
             items: [
                 { type: 'doc', id: 'gauges/overview', label: 'Overview' },
                 { type: 'doc', id: 'gauges/gauge-controller', label: 'GaugeController' },
+                { type: 'doc', id: 'gauges/gauge-controller-admin', label: 'GaugeControllerAdmin' },
+                {
+                    type: 'category',
+                    label: 'Gauge Listing',
+                    items: [
+                        { type: 'doc', id: 'gauges/listing/gauge-lister', label: 'CurveGaugeLister' },
+                        { type: 'doc', id: 'gauges/listing/gauge-validator', label: 'GaugeValidator' },
+                    ],
+                },
                 { type: 'doc', id: 'gauges/minter', label: 'Minter' },
                 {
                     type: 'category',
