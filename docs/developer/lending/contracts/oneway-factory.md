@@ -405,7 +405,7 @@ def _create(
 
 ## Deploying Gauges
 
-Just like pools, vaults can have liquidity gauges. Once they are added to the `GaugeController` by the DAO, they are eligible to receive CRV emissions.
+Just like pools, vaults can have liquidity gauges. Once they are added to the `GaugeController`, through a DAO vote or through the [`CurveGaugeLister`](../../gauges/listing/gauge-lister.md), they are eligible to receive CRV emissions.
 
 
 ### `deploy_gauge`
