@@ -2283,10 +2283,10 @@
         "meta-amm-implementation": "0x845b942DeEF9BC20a39A8b34B23e8c33aC2921BF"
       },
       "twocrypto": {
-        "math": "0x95249Dd40dDa3c0cbB4A7dd7D287E04aA68A3D4B",
-        "views": "0x17c67C3A38F68cbc4dEC77Fd7378978971B6c271",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0xe7FBd704B938cB8fe26313C3464D4b7B7348c88C",
-        "amm-implementation": "0x5F870C2cf22ff829B5DC1Da09856B79dA6544f94"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60"
       },
       "fxswap": {
         "math": "0xb140A3b2DBA19719a978C1690d6F7303fdDe9A6d",
