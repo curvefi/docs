@@ -97,8 +97,7 @@
     "gauges": {
       "gauge-controller": "0x2F50D538606Fa9EDD2B11E2446BEb18C9D5846bB",
       "gauge-factory": "0x64e1a69732fAC63F6790b3d8a34C5D713cC623E6",
-      "gauge-implementation": "0x19FeB8099eD22B18A7eF8386c507216874748aE5",
-      "gauge-implementation-v6.2.0": "0x9A09eF62C5a38Ad86b7721f616D6Ab433EBC2f9c",
+      "gauge-implementation": "0x9A09eF62C5a38Ad86b7721f616D6Ab433EBC2f9c",
       "root-gauge-factory": "0x306A45a1478A000dC701A6e1f7a569afb8D9DCD6"
     },
     "fees": {
@@ -126,16 +125,14 @@
         "factory": "0x6A8cbed756804B16E05E741eDaBd5cB544AE21bf",
         "plain-amm-implementation": "0xDCc91f930b42619377C200BA05b7513f2958b202",
         "meta-amm-implementation": "0xede71F77d7c900dCA5892720E76316C6E575F0F7",
-        "gauge-implementation": "0x38D9BdA812da2C68dFC6aDE85A7F7a54E77F8325",
-        "gauge-implementation-v6.2.0": "0x9a09ea6277483c54447A85D49431886218803c09"
+        "gauge-implementation": "0x9a09ea6277483c54447A85D49431886218803c09"
       },
       "twocrypto": {
-        "math": "0x1Fd8Af16DC4BEBd950521308D55d0543b6cDF4A1",
-        "views": "0x07CdEBF81977E111B08C126DEFA07818d0045b80",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0x98EE851a00abeE0d95D08cF4CA2BdCE32aeaAF7F",
-        "amm-implementation": "0x934791f7F391727db92BFF94cd789c4623d14c52",
-        "gauge-implementation": "0x38D9BdA812da2C68dFC6aDE85A7F7a54E77F8325",
-        "gauge-implementation-v6.2.0": "0x9a09ea6277483c54447A85D49431886218803c09"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60",
+        "gauge-implementation": "0x9a09ea6277483c54447A85D49431886218803c09"
       },
       "fxswap": {
         "math": "0xBfDdF58Cb6ef84e115fF47c10e49A80B2653EA13",
@@ -150,8 +147,7 @@
         "views": "0x064253915b8449fdEFac2c4A74aA9fdF56691a31",
         "factory": "0x0c0e5f2ff0ff18a3be9b835635039256dc4b4963",
         "amm-implementation": "0x66442B0C5260B92cAa9c234ECf2408CBf6b19a6f",
-        "gauge-implementation": "0x5fC124a161d888893529f67580ef94C2784e9233",
-        "gauge-implementation-v6.2.0": "0x9a09ea6277483c54447A85D49431886218803c09"
+        "gauge-implementation": "0x9a09ea6277483c54447A85D49431886218803c09"
       },
       "router & zap": {
         "router-v1": "0x16C6521Dff6baB339122a0FE25a9116693265353",
@@ -248,7 +244,7 @@
     },
     "gauges": {
       "child-gauge-factory": "0x988d1037e9608B21050A8EFba0c6C45e01A3Bce7",
-      "child-gauge-implementation-v1.2.0": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
+      "child-gauge-implementation": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
     },
     "vecrv": {
       "oracle": "0x4D1AF9911e4c19f64Be36c36EF39Fd026Bc9bb61",
@@ -279,10 +275,10 @@
         "meta-amm-implementation": "0xFf02cBD91F57A778Bab7218DA562594a680B8B61"
       },
       "twocrypto": {
-        "math": "0x1Fd8Af16DC4BEBd950521308D55d0543b6cDF4A1",
-        "views": "0x07CdEBF81977E111B08C126DEFA07818d0045b80",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0x98EE851a00abeE0d95D08cF4CA2BdCE32aeaAF7F",
-        "amm-implementation": "0x934791f7F391727db92BFF94cd789c4623d14c52"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60"
       },
       "fxswap": {
         "math": "0xe28A23C5BfD057dd0Ed398Fa6bb9d33ABb41c044",
@@ -369,10 +365,10 @@
         "meta-amm-implementation": "0xf3A6aa40cf048a3960E9664847E9a7be025a390a"
       },
       "twocrypto": {
-        "math": "0x1Fd8Af16DC4BEBd950521308D55d0543b6cDF4A1",
-        "views": "0x07CdEBF81977E111B08C126DEFA07818d0045b80",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0x98EE851a00abeE0d95D08cF4CA2BdCE32aeaAF7F",
-        "amm-implementation": "0x934791f7F391727db92BFF94cd789c4623d14c52"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60"
       },
       "tricrypto": {
         "math": "0x5a8C93EE12a8Df4455BA111647AdA41f29D5CfcC",
@@ -429,7 +425,7 @@
     },
     "gauges": {
       "child-gauge-factory": "0x97aDC08FA1D849D2C48C5dcC1DaB568B169b0267",
-      "child-gauge-implementation-v1.2.0": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
+      "child-gauge-implementation": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
     },
     "vecrv": {
       "oracle": "0x1Db36DD6eB571CEdF0743582745EF1A333742155",
@@ -453,10 +449,10 @@
         "meta-amm-implementation": "0xa7b9d886A9a374A1C86DC52d2BA585c5CDFdac26"
       },
       "twocrypto": {
-        "math": "0x2005995a71243be9FB995DaB4742327dc76564Df",
-        "views": "0x07CdEBF81977E111B08C126DEFA07818d0045b80",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0x98EE851a00abeE0d95D08cF4CA2BdCE32aeaAF7F",
-        "amm-implementation": "0x04Fd6beC7D45EFA99a27D29FB94b55c56dD07223"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60"
       },
       "fxswap": {
         "math": "0xFC687EFAFED297b765eDEcF8179c32195597C2df",
@@ -507,7 +503,7 @@
     },
     "gauges": {
       "child-gauge-factory": "0xe35A879E5EfB4F1Bb7F70dCF3250f2e19f096bd8",
-      "child-gauge-implementation-v1.2.0": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
+      "child-gauge-implementation": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
     },
     "vecrv": {
       "oracle": "0xeB896fB7D1AaE921d586B0E5a037496aFd3E2412",
@@ -538,10 +534,10 @@
         "meta-amm-implementation": "0x635742dCC8313DCf8c904206037d962c042EAfBd"
       },
       "twocrypto": {
-        "math": "0x1Fd8Af16DC4BEBd950521308D55d0543b6cDF4A1",
-        "views": "0xd3B17f862956464ae4403cCF829CE69199856e1e",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0xc9Fe0C63Af9A39402e8a5514f9c43Af0322b665F",
-        "amm-implementation": "0x934791f7F391727db92BFF94cd789c4623d14c52"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60"
       },
       "fxswap": {
         "math": "0x6eE54BABC0573879d821b0964ea794BF0DBb25e8",
@@ -605,7 +601,7 @@
     },
     "gauges": {
       "child-gauge-factory": "0xe35A879E5EfB4F1Bb7F70dCF3250f2e19f096bd8",
-      "child-gauge-implementation-v1.2.0": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
+      "child-gauge-implementation": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
     },
     "vecrv": {
       "oracle": "0xA3ea433509F7941df3e33857D9c9f212Ad4A4e64",
@@ -629,10 +625,10 @@
         "meta-amm-implementation": "0x5a8C93EE12a8Df4455BA111647AdA41f29D5CfcC"
       },
       "twocrypto": {
-        "math": "0x1Fd8Af16DC4BEBd950521308D55d0543b6cDF4A1",
-        "views": "0x07CdEBF81977E111B08C126DEFA07818d0045b80",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0x98EE851a00abeE0d95D08cF4CA2BdCE32aeaAF7F",
-        "amm-implementation": "0x934791f7F391727db92BFF94cd789c4623d14c52"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60"
       },
       "fxswap": {
         "math": "0xB9EA065629A44A73f9E7e9f99bf962992A560eb8",
@@ -683,7 +679,7 @@
     },
     "gauges": {
       "child-gauge-factory": "0xe35A879E5EfB4F1Bb7F70dCF3250f2e19f096bd8",
-      "child-gauge-implementation-v1.2.0": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
+      "child-gauge-implementation": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
     },
     "vecrv": {
       "oracle": "0x070A5C8a99002F50C18B52B90e938BC477611b16",
@@ -707,10 +703,10 @@
         "meta-amm-implementation": "0xa7b9d886A9a374A1C86DC52d2BA585c5CDFdac26"
       },
       "twocrypto": {
-        "math": "0x1Fd8Af16DC4BEBd950521308D55d0543b6cDF4A1",
-        "views": "0x07CdEBF81977E111B08C126DEFA07818d0045b80",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0x98EE851a00abeE0d95D08cF4CA2BdCE32aeaAF7F",
-        "amm-implementation": "0x934791f7F391727db92BFF94cd789c4623d14c52"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60"
       },
       "tricrypto": {
         "math": "0x505d666E4DD174DcDD7FA090ed95554486d2Be44",
@@ -753,7 +749,7 @@
     },
     "gauges": {
       "child-gauge-factory": "0x41D2c5128A7241EC1f7CE346B162C347C19548B7",
-      "child-gauge-implementation-v1.2.0": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
+      "child-gauge-implementation": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
     },
     "vecrv": {
       "oracle": "0x5De4EF4879F4fe3bBADF2227D2aC5d0E2D76C895",
@@ -777,10 +773,10 @@
         "meta-amm-implementation": "0x845b942DeEF9BC20a39A8b34B23e8c33aC2921BF"
       },
       "twocrypto": {
-        "math": "0x95249Dd40dDa3c0cbB4A7dd7D287E04aA68A3D4B",
-        "views": "0x17c67C3A38F68cbc4dEC77Fd7378978971B6c271",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0xe7FBd704B938cB8fe26313C3464D4b7B7348c88C",
-        "amm-implementation": "0x5F870C2cf22ff829B5DC1Da09856B79dA6544f94"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60"
       },
       "tricrypto": {
         "math": "0xA4A2E7E11cBe5213B316E801D2172Ef10e566A96",
@@ -905,7 +901,7 @@
     },
     "gauges": {
       "child-gauge-factory": "0x0B8D6B6CeFC7Aa1C2852442e518443B1b22e1C52",
-      "child-gauge-implementation-v1.2.0": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
+      "child-gauge-implementation": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
     },
     "vecrv": {
       "oracle": "0xF3daD3Ca2eF135b248128Ab1Ed984FB6F2185CBf",
@@ -929,10 +925,10 @@
         "meta-amm-implementation": "0x5eeE3091f747E60a045a2E715a4c71e600e31F6E"
       },
       "twocrypto": {
-        "math": "0x1Fd8Af16DC4BEBd950521308D55d0543b6cDF4A1",
-        "views": "0x07CdEBF81977E111B08C126DEFA07818d0045b80",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0x98EE851a00abeE0d95D08cF4CA2BdCE32aeaAF7F",
-        "amm-implementation": "0x934791f7F391727db92BFF94cd789c4623d14c52"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60"
       },
       "tricrypto": {
         "math": "0x0C9D8c7e486e822C29488Ff51BFf0167B4650953",
@@ -994,7 +990,7 @@
     },
     "gauges": {
       "child-gauge-factory": "0x06471ED238306a427241B3eA81352244E77B004F",
-      "child-gauge-implementation-v1.2.0": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
+      "child-gauge-implementation": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
     },
     "vecrv": {
       "oracle": "0x2Fa3cbAc10f1Ec7618a383a005862D900b470334",
@@ -1025,10 +1021,10 @@
         "meta-amm-implementation": "0xC1b393EfEF38140662b91441C6710Aa704973228"
       },
       "twocrypto": {
-        "math": "0x1Fd8Af16DC4BEBd950521308D55d0543b6cDF4A1",
-        "views": "0x07CdEBF81977E111B08C126DEFA07818d0045b80",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0x98EE851a00abeE0d95D08cF4CA2BdCE32aeaAF7F",
-        "amm-implementation": "0x934791f7F391727db92BFF94cd789c4623d14c52"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60"
       },
       "fxswap": {
         "math": "0x206871A7C8F01Ea4DFe6c632131B5330cF629C21",
@@ -1077,7 +1073,7 @@
     },
     "gauges": {
       "child-gauge-factory": "0x8b3EFBEfa6eD222077455d6f0DCdA3bF4f3F57A6",
-      "child-gauge-implementation-v1.2.0": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
+      "child-gauge-implementation": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
     },
     "vecrv": {},
     "fees": {
@@ -1097,10 +1093,10 @@
         "meta-amm-implementation": "0x7C2085419BE6a04f4ad88ea91bC9F5C6E6C463D8"
       },
       "twocrypto": {
-        "math": "0x64379C265Fc6595065D7d835AAaa731c0584dB80",
-        "views": "0xd3B17f862956464ae4403cCF829CE69199856e1e",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0xc9Fe0C63Af9A39402e8a5514f9c43Af0322b665F",
-        "amm-implementation": "0x1A83348F9cCFD3Fe1A8C0adBa580Ac4e267Fe495"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60"
       },
       "tricrypto": {
         "math": "0xa7b9d886A9a374A1C86DC52d2BA585c5CDFdac26",
@@ -1143,7 +1139,7 @@
     },
     "gauges": {
       "child-gauge-factory": "0xe61Fb97Ef6eBFBa12B36Ffd7be785c1F5A2DE66b",
-      "child-gauge-implementation-v1.2.0": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
+      "child-gauge-implementation": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
     },
     "vecrv": {
       "oracle": "0x6a2691068C7CbdA03292Ba0f9c77A25F658bAeF5",
@@ -1167,10 +1163,10 @@
         "meta-amm-implementation": "0x5702BDB1Ec244704E3cBBaAE11a0275aE5b07499"
       },
       "twocrypto": {
-        "math": "0x0c59d36b23f809f8b6C7cb4c8C590a0AC103baEf",
-        "views": "0x3d6cB2F6DcF47CDd9C13E4e3beAe9af041d8796a",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0xd125E7a0cEddF89c6473412d85835450897be6Dc",
-        "amm-implementation": "0x76303e4fDcA0AbF28aB3ee42Ce086E6503431F1D"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60"
       },
       "tricrypto": {
         "math": "0x1A83348F9cCFD3Fe1A8C0adBa580Ac4e267Fe495",
@@ -1222,7 +1218,7 @@
     },
     "gauges": {
       "child-gauge-factory": "0xe35A879E5EfB4F1Bb7F70dCF3250f2e19f096bd8",
-      "child-gauge-implementation-v1.2.0": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
+      "child-gauge-implementation": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
     },
     "vecrv": {},
     "fees": {},
@@ -1287,7 +1283,7 @@
     },
     "gauges": {
       "child-gauge-factory": "0x0B8D6B6CeFC7Aa1C2852442e518443B1b22e1C52",
-      "child-gauge-implementation-v1.2.0": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
+      "child-gauge-implementation": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
     },
     "vecrv": {
       "oracle": "0x852F32c22C5035EA12566EDFB4415625776D75d5",
@@ -1311,10 +1307,10 @@
         "meta-amm-implementation": "0x1764ee18e8B3ccA4787249Ceb249356192594585"
       },
       "twocrypto": {
-        "math": "0x1Fd8Af16DC4BEBd950521308D55d0543b6cDF4A1",
-        "views": "0x07CdEBF81977E111B08C126DEFA07818d0045b80",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0x98EE851a00abeE0d95D08cF4CA2BdCE32aeaAF7F",
-        "amm-implementation": "0x934791f7F391727db92BFF94cd789c4623d14c52"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60"
       },
       "tricrypto": {
         "math": "0x635742dCC8313DCf8c904206037d962c042EAfBd",
@@ -1354,7 +1350,7 @@
     },
     "gauges": {
       "child-gauge-factory": "0x41D2c5128A7241EC1f7CE346B162C347C19548B7",
-      "child-gauge-implementation-v1.2.0": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
+      "child-gauge-implementation": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
     },
     "vecrv": {},
     "fees": {},
@@ -1372,10 +1368,10 @@
         "meta-amm-implementation": "0x845b942DeEF9BC20a39A8b34B23e8c33aC2921BF"
       },
       "twocrypto": {
-        "math": "0x95249Dd40dDa3c0cbB4A7dd7D287E04aA68A3D4B",
-        "views": "0x17c67C3A38F68cbc4dEC77Fd7378978971B6c271",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0xe7FBd704B938cB8fe26313C3464D4b7B7348c88C",
-        "amm-implementation": "0x5F870C2cf22ff829B5DC1Da09856B79dA6544f94"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60"
       },
       "tricrypto": {
         "math": "0xA4A2E7E11cBe5213B316E801D2172Ef10e566A96",
@@ -1417,7 +1413,7 @@
     },
     "gauges": {
       "child-gauge-factory": "0x871fBD4E01012e2E8457346059e8C189d664DbA4",
-      "child-gauge-implementation-v1.2.0": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
+      "child-gauge-implementation": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
     },
     "vecrv": {
       "oracle": "0xf1946d4879646e0fcd8f5bb32a5636ed8055176d",
@@ -1441,10 +1437,10 @@
         "meta-amm-implementation": "0x5702BDB1Ec244704E3cBBaAE11a0275aE5b07499"
       },
       "twocrypto": {
-        "math": "0x1Fd8Af16DC4BEBd950521308D55d0543b6cDF4A1",
-        "views": "0x07CdEBF81977E111B08C126DEFA07818d0045b80",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0x98EE851a00abeE0d95D08cF4CA2BdCE32aeaAF7F",
-        "amm-implementation": "0x934791f7F391727db92BFF94cd789c4623d14c52"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60"
       },
       "tricrypto": {
         "math": "0x19bd1AB34d6ABB584b9C1D5519093bfAA7f6c7d2",
@@ -1513,8 +1509,7 @@
     },
     "gauges": {
       "child-gauge-factory": "0x41D2c5128A7241EC1f7CE346B162C347C19548B7",
-      "gauge-implementation": "0xbb8A5E91295131Ce07B6Bfe301C49bcD925A2902",
-      "child-gauge-implementation-v1.2.0": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
+      "child-gauge-implementation": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
     },
     "vecrv": {
       "oracle": "0x3d8EADb739D1Ef95dd53D718e4810721837c69c1",
@@ -1538,10 +1533,10 @@
         "meta-amm-implementation": "0x845b942DeEF9BC20a39A8b34B23e8c33aC2921BF"
       },
       "twocrypto": {
-        "math": "0x95249Dd40dDa3c0cbB4A7dd7D287E04aA68A3D4B",
-        "views": "0x17c67C3A38F68cbc4dEC77Fd7378978971B6c271",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0xe7FBd704B938cB8fe26313C3464D4b7B7348c88C",
-        "amm-implementation": "0x5F870C2cf22ff829B5DC1Da09856B79dA6544f94"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60"
       },
       "tricrypto": {
         "math": "0xA4A2E7E11cBe5213B316E801D2172Ef10e566A96",
@@ -1581,7 +1576,7 @@
     },
     "gauges": {
       "child-gauge-factory": "0x95cB855840342bE0F023A6A7e6f0A9202BFEfE1b",
-      "child-gauge-implementation-v1.2.0": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
+      "child-gauge-implementation": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
     },
     "vecrv": {
       "oracle": "0x3d8EADb739D1Ef95dd53D718e4810721837c69c1",
@@ -1605,10 +1600,10 @@
         "meta-amm-implementation": "0x73E5a7225E22682b8Abd5aaE322Ea4ab140Ec652"
       },
       "twocrypto": {
-        "math": "0xE8acB9bDd10E9685361a2D540e60378d26b0223f",
-        "views": "0xC1a0003b9bFB0C958DA455d12417df0bA79bBA78",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0xa17b39BF1c2FE776Af38a999bE7Bb7bEa737a6EC",
-        "amm-implementation": "0x2320f304651F825353124890e4BE17e826BE5841"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60"
       },
       "tricrypto": {
         "math": "0xab53d6899E9c347A5DedDcE3d97D4aeA36B0f8d7",
@@ -1660,7 +1655,7 @@
     },
     "gauges": {
       "child-gauge-factory": "0x55a1C26CE60490A15Bdd6bD73De4F6346525e01e",
-      "child-gauge-implementation-v1.2.0": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
+      "child-gauge-implementation": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
     },
     "vecrv": {
       "oracle": "0x5Af79133999f7908953E94b7A5CF367740Ebee35",
@@ -1690,10 +1685,10 @@
         "meta-amm-implementation": "0xa7b9d886A9a374A1C86DC52d2BA585c5CDFdac26"
       },
       "twocrypto": {
-        "math": "0x1Fd8Af16DC4BEBd950521308D55d0543b6cDF4A1",
-        "views": "0x07CdEBF81977E111B08C126DEFA07818d0045b80",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0x98EE851a00abeE0d95D08cF4CA2BdCE32aeaAF7F",
-        "amm-implementation": "0x934791f7F391727db92BFF94cd789c4623d14c52"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60"
       },
       "fxswap": {
         "math": "0x59f1C56176E98d506Bb400578DFFc63CbbA2c072",
@@ -1757,7 +1752,7 @@
     },
     "gauges": {
       "child-gauge-factory": "0xf3A431008396df8A8b2DF492C913706BDB0874ef",
-      "child-gauge-implementation-v1.2.0": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
+      "child-gauge-implementation": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
     },
     "vecrv": {
       "oracle": "0x361aa6D20fbf6185490eB2ddf1DD1D3F301C201d",
@@ -1781,10 +1776,10 @@
         "meta-amm-implementation": "0xa7Ba18EeFcD9513230987eC2faB6711AF5AbD9c2"
       },
       "twocrypto": {
-        "math": "0x0C9D8c7e486e822C29488Ff51BFf0167B4650953",
-        "views": "0x64379C265Fc6595065D7d835AAaa731c0584dB80",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0x1A83348F9cCFD3Fe1A8C0adBa580Ac4e267Fe495",
-        "amm-implementation": "0xd3B17f862956464ae4403cCF829CE69199856e1e"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60"
       },
       "tricrypto": {
         "math": "0xe265FC390E9129b7E337Da23cD42E00C34Da2CE3",
@@ -1827,8 +1822,7 @@
     "curve-block-oracle": {},
     "gauges": {
       "child-gauge-factory": "0x41D2c5128A7241EC1f7CE346B162C347C19548B7",
-      "child-gauge-implementation": "0xbb8A5E91295131Ce07B6Bfe301C49bcD925A2902",
-      "child-gauge-implementation-v1.2.0": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
+      "child-gauge-implementation": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
     },
     "vecrv": {},
     "fees": {},
@@ -1846,10 +1840,10 @@
         "meta-amm-implementation": "0x845b942DeEF9BC20a39A8b34B23e8c33aC2921BF"
       },
       "twocrypto": {
-        "math": "0x95249Dd40dDa3c0cbB4A7dd7D287E04aA68A3D4B",
-        "views": "0x17c67C3A38F68cbc4dEC77Fd7378978971B6c271",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0xe7FBd704B938cB8fe26313C3464D4b7B7348c88C",
-        "amm-implementation": "0x5F870C2cf22ff829B5DC1Da09856B79dA6544f94"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60"
       },
       "tricrypto": {
         "math": "0xA4A2E7E11cBe5213B316E801D2172Ef10e566A96",
@@ -1889,8 +1883,7 @@
     },
     "gauges": {
       "child-gauge-factory": "0x95cB855840342bE0F023A6A7e6f0A9202BFEfE1b",
-      "child-gauge-implementation": "0xc0038FAE184591F21738abF574AC1BFfB5E6C734",
-      "child-gauge-implementation-v1.2.0": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
+      "child-gauge-implementation": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
     },
     "vecrv": {
       "oracle": "0x6a2691068C7CbdA03292Ba0f9c77A25F658bAeF5",
@@ -1914,10 +1907,10 @@
         "meta-amm-implementation": "0x73E5a7225E22682b8Abd5aaE322Ea4ab140Ec652"
       },
       "twocrypto": {
-        "math": "0xE8acB9bDd10E9685361a2D540e60378d26b0223f",
-        "views": "0xC1a0003b9bFB0C958DA455d12417df0bA79bBA78",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0xa17b39BF1c2FE776Af38a999bE7Bb7bEa737a6EC",
-        "amm-implementation": "0x2320f304651F825353124890e4BE17e826BE5841"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60"
       },
       "tricrypto": {
         "math": "0xab53d6899E9c347A5DedDcE3d97D4aeA36B0f8d7",
@@ -1959,8 +1952,7 @@
     },
     "gauges": {
       "child-gauge-factory": "0xf3A431008396df8A8b2DF492C913706BDB0874ef",
-      "child-gauge-implementation": "0x3E3B5F27bbf5CC967E074b70E9f4046e31663181",
-      "child-gauge-implementation-v1.2.0": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
+      "child-gauge-implementation": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
     },
     "vecrv": {
       "oracle": "0x5C57BdcFF69B4F1D894EA70c0470D39C8FA0ee30",
@@ -1984,10 +1976,10 @@
         "meta-amm-implementation": "0x604388Bb1159AFd21eB5191cE22b4DeCdEE2Ae22"
       },
       "twocrypto": {
-        "math": "0x166c4084Ad2434E8F2425C64dabFE6875A0D45c5",
-        "views": "0x5Ea9DD3b6f042A34Df818C6c1324BC5A7c61427a",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0xFAbC421e3368D158d802684A217a83c083c94CeB",
-        "amm-implementation": "0x5a8C93EE12a8Df4455BA111647AdA41f29D5CfcC"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60"
       },
       "tricrypto": {
         "math": "0x635742dCC8313DCf8c904206037d962c042EAfBd",
@@ -2023,8 +2015,7 @@
     },
     "gauges": {
       "child-gauge-factory": "0x8b3EFBEfa6eD222077455d6f0DCdA3bF4f3F57A6",
-      "child-gauge-implementation": "0x506F594ceb4E33F5161139bAe3Ee911014df9f7f",
-      "child-gauge-implementation-v1.2.0": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
+      "child-gauge-implementation": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
     },
     "vecrv": {},
     "fees": {},
@@ -2042,10 +2033,10 @@
         "meta-amm-implementation": "0x7C2085419BE6a04f4ad88ea91bC9F5C6E6C463D8"
       },
       "twocrypto": {
-        "math": "0x64379C265Fc6595065D7d835AAaa731c0584dB80",
-        "views": "0xd3B17f862956464ae4403cCF829CE69199856e1e",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0xc9Fe0C63Af9A39402e8a5514f9c43Af0322b665F",
-        "amm-implementation": "0x1A83348F9cCFD3Fe1A8C0adBa580Ac4e267Fe495"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60"
       },
       "tricrypto": {
         "math": "0xa7b9d886A9a374A1C86DC52d2BA585c5CDFdac26",
@@ -2086,7 +2077,7 @@
     },
     "gauges": {
       "child-gauge-factory": "0xD5C3e070E121488806AaA5565283A164ACEB94Df",
-      "child-gauge-implementation-v1.2.0": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
+      "child-gauge-implementation": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
     },
     "vecrv": {
       "oracle": "0xe35A879E5EfB4F1Bb7F70dCF3250f2e19f096bd8",
@@ -2110,10 +2101,10 @@
         "meta-amm-implementation": "0x1764ee18e8b3cca4787249ceb249356192594585"
       },
       "twocrypto": {
-        "math": "0x1Fd8Af16DC4BEBd950521308D55d0543b6cDF4A1",
-        "views": "0x5a8c93ee12a8df4455ba111647ada41f29d5cfcc",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0x0c59d36b23f809f8b6c7cb4c8c590a0ac103baef",
-        "amm-implementation": "0x934791f7F391727db92BFF94cd789c4623d14c52"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60"
       },
       "tricrypto": {
         "math": "0x046207cB759F527b6c10C2D61DBaca45513685CC",
@@ -2160,8 +2151,7 @@
     },
     "gauges": {
       "child-gauge-factory": "0x95cB855840342bE0F023A6A7e6f0A9202BFEfE1b",
-      "child-gauge-implementation": "0xc0038FAE184591F21738abF574AC1BFfB5E6C734",
-      "child-gauge-implementation-v1.2.0": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
+      "child-gauge-implementation": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
     },
     "vecrv": {
       "oracle": "0x47ca04Ee05f167583122833abfb0f14aC5677Ee4",
@@ -2185,10 +2175,10 @@
         "meta-amm-implementation": "0x73E5a7225E22682b8Abd5aaE322Ea4ab140Ec652"
       },
       "twocrypto": {
-        "math": "0xE8acB9bDd10E9685361a2D540e60378d26b0223f",
-        "views": "0xC1a0003b9bFB0C958DA455d12417df0bA79bBA78",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0xa17b39BF1c2FE776Af38a999bE7Bb7bEa737a6EC",
-        "amm-implementation": "0x2320f304651F825353124890e4BE17e826BE5841"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60"
       },
       "tricrypto": {
         "math": "0xab53d6899E9c347A5DedDcE3d97D4aeA36B0f8d7",
@@ -2216,8 +2206,7 @@
     "curve-block-oracle": {},
     "gauges": {
       "child-gauge-factory": "0x41D2c5128A7241EC1f7CE346B162C347C19548B7",
-      "child-gauge-implementation": "0xbb8A5E91295131Ce07B6Bfe301C49bcD925A2902",
-      "child-gauge-implementation-v1.2.0": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
+      "child-gauge-implementation": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
     },
     "vecrv": {},
     "fees": {
@@ -2237,10 +2226,10 @@
         "meta-amm-implementation": "0x845b942DeEF9BC20a39A8b34B23e8c33aC2921BF"
       },
       "twocrypto": {
-        "math": "0x95249Dd40dDa3c0cbB4A7dd7D287E04aA68A3D4B",
-        "views": "0x17c67C3A38F68cbc4dEC77Fd7378978971B6c271",
+        "math": "0xEEee569E9d3B17aBbE907C54398112840FCFD9b0",
+        "views": "0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af",
         "factory": "0xe7FBd704B938cB8fe26313C3464D4b7B7348c88C",
-        "amm-implementation": "0x5F870C2cf22ff829B5DC1Da09856B79dA6544f94"
+        "amm-implementation": "0xC3004A797Bc575c996119877AAB4E53592800A60"
       },
       "fxswap": {
         "math": "0x7E908F6B1077af73e01E05989b99D8D3E8611A46",
@@ -2274,8 +2263,7 @@
     "curve-block-oracle": {},
     "gauges": {
       "child-gauge-factory": "0x41D2c5128A7241EC1f7CE346B162C347C19548B7",
-      "child-gauge-implementation": "0xbb8A5E91295131Ce07B6Bfe301C49bcD925A2902",
-      "child-gauge-implementation-v1.2.0": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
+      "child-gauge-implementation": "0x9a09EC1205bF6c4B1C853e849cd7ec23dFea842e"
     },
     "vecrv": {},
     "fees": {
