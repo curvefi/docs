@@ -3,7 +3,7 @@ import DocCard, { DocCardGrid } from '@site/src/components/DocCard'
 # Curve DAO: Liquidity Gauges and Minting CRV
 Curve is built in a way to incentivise liquidity providers with CRV, the protocols governance token. The protocol works in a way that it directs the inflation of the CRV token to the liquidity providers based on the votes of the veCRV holders. This is done through a system of gauges, the `GaugeController` contract, and the `Minter` contract.
 
-Users who have veCRV, Curve's voting-escrowed token, can vote on DAO-approved gauges to receive CRV emissions.
+Users who have veCRV, Curve's voting-escrowed token, can vote for gauges that have been added to the `GaugeController` to direct CRV emissions to them.
 
 ---
 
@@ -15,6 +15,16 @@ Allocation, distribution and minting of CRV are managed via several related DAO 
   <DocCard title="GaugeController.vy" icon="vyper" link="./gauge-controller" linkText="GaugeController.vy">
 
 Central controller that maintains a list of gauges, weights and type weights, and coordinates the rate of CRV production for each liquidity gauge.
+
+  </DocCard>
+  <DocCard title="GaugeControllerAdmin.sol" icon="solidity" link="./gauge-controller-admin" linkText="GaugeControllerAdmin.sol">
+
+Admin of the GaugeController. The Curve DAO adds gauges and changes weights through it, and the CurveGaugeLister adds paid listings through it.
+
+  </DocCard>
+  <DocCard title="CurveGaugeLister.sol" icon="solidity" link="./listing/gauge-lister" linkText="CurveGaugeLister.sol">
+
+Lets anyone add a gauge from a trusted Curve factory to the GaugeController for a fixed crvUSD fee, which is paid out as voting incentives for the gauge.
 
   </DocCard>
   <DocCard title="Minter.vy" icon="vyper" link="./minter" linkText="Minter.vy">

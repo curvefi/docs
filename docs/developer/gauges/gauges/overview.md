@@ -21,7 +21,7 @@ Liquidity gauges can have two types of rewards:
 
 ### CRV Emissions
 
-Curve operates such that veCRV holders can decide where future CRV emissions are directed to. Typically, these emissions are allocated to a liquidity gauge. However, before gauges are eligible to receive CRV emissions, they must be added to the `GaugeController.vy` contract. This addition requires a successfully passed DAO vote. Once added, the gauge becomes eligible for gauge weight voting. When a gauge receives gauge weight through user votes, it starts to receive CRV emissions. Changes in weight take effect every Thursday at 00:00 UTC.
+Curve operates such that veCRV holders can decide where future CRV emissions are directed to. Typically, these emissions are allocated to a liquidity gauge. However, before gauges are eligible to receive CRV emissions, they must be added to the `GaugeController.vy` contract, either through a passed DAO vote or through the [`CurveGaugeLister`](../listing/gauge-lister.md) for a fixed listing fee. Once added, the gauge becomes eligible for gauge weight voting. When a gauge receives gauge weight through user votes, it starts to receive CRV emissions. Changes in weight take effect every Thursday at 00:00 UTC.
 
 Gauges contain logic that enables users to boost their provided liquidity up to 2.5x by locking CRV for veCRV.
 
@@ -107,6 +107,9 @@ def deploy_gauge(_pool: address) -> address:
 
 ## Adding a Gauge to the `GaugeController`
 
-To make a liquidity gauge eligible to receive CRV emissions, it needs to be added to the `GaugeController.vy` contract. This is accomplished through an on-chain vote in which veCRV holders vote on.
+To make a liquidity gauge eligible to receive CRV emissions, it needs to be added to the `GaugeController.vy` contract. All additions go through the [`GaugeControllerAdmin`](../gauge-controller-admin.md), the `admin` of the `GaugeController`. There are two ways to add a gauge:
 
-The on-chain vote can be created using the classic Curve UI: https://classic.curve.fi/factory/create_gauge.
+- **DAO vote**: an Ownership vote that calls [`GaugeControllerAdmin.add_gauge`](../gauge-controller-admin.md#add_gauge). This works for any gauge, gauge type and initial weight. See [Whitelisting a Gauge](/protocol/gauge/whitelisting-gauge) for how to create the vote.
+- **Paid listing**: anyone can call [`CurveGaugeLister.listGauge`](../listing/gauge-lister.md#listgauge) and pay a fixed fee of 10,000 crvUSD. This only works for gauges deployed by a factory trusted by the [`GaugeValidator`](../listing/gauge-validator.md). The gauge is added with gauge type `0` and weight `0`, and the fee is paid out as voting incentives for the gauge.
+
+Either way, a gauge only receives CRV once veCRV holders vote for it.

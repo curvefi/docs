@@ -1,7 +1,7 @@
 # RootGaugeFactory
 
 
-The `RootGaugeFactory` contract is used to deploy liquidity gauges on the Ethereum mainnet. These gauges can then be voted on to be added to the `GaugeController`. If successful, the gauges will be able to receive CRV emissions, which then can be bridged via a `Bridger` contract to the child chains `ChildGauge`.
+The `RootGaugeFactory` contract is used to deploy liquidity gauges on the Ethereum mainnet. These gauges can then be added to the `GaugeController` through a DAO vote or through the [`CurveGaugeLister`](../listing/gauge-lister.md). Once added, the gauges will be able to receive CRV emissions, which then can be bridged via a `Bridger` contract to the child chains `ChildGauge`.
 
 :::vyper[`RootGaugeFactory.vy`]
 

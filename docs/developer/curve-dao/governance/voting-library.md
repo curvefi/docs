@@ -156,6 +156,28 @@ with vote(
     assert factory.pool_implementations(donations_hash) == donations_pool
 ```
 
+This example adds a gauge to the `GaugeController`. Gauges are added through the [`GaugeControllerAdmin`](../../gauges/gauge-controller-admin.md), the `admin` of the `GaugeController`:
+
+```python
+import os
+import boa
+from voting import vote, OWNERSHIP, BrowserEnv
+
+RPC_URL = os.getenv("RPC_URL")
+boa.fork(RPC_URL)
+gauge_controller_admin = boa.from_etherscan("0x81Bce669b6c72A46A9EEE42525eF7D1B32BEF6F8", name="GaugeControllerAdmin")
+gauge_controller = boa.from_etherscan("0x2F50D538606Fa9EDD2B11E2446BEb18C9D5846bB", name="GaugeController")
+
+with vote(
+    OWNERSHIP,
+    "[gauge] Add gauge for ...",
+    live_env=BrowserEnv(),
+):
+    gauge_controller_admin.add_gauge(gauge := "0xGauge...", 0, 0)
+
+    assert gauge_controller.gauge_types(gauge) == 0
+```
+
 Scripts can be run using:
 
 ```bash

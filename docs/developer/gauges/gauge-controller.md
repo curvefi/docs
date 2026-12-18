@@ -26,7 +26,7 @@ The contract also **acts as a registry for the gauges**, storing information suc
 
 ## Adding Gauges and Gauge Data
 
-After a liquidity gauge was deployed, it can be added to the `GaugeController` for it to be eligible to receive CRV emissions. Adding a gauge requires a successfully passed DAO vote.
+After a liquidity gauge was deployed, it can be added to the `GaugeController` for it to be eligible to receive CRV emissions. A gauge is added either by the Curve DAO through a passed vote, or by anyone through the [`CurveGaugeLister`](./listing/gauge-lister.md) for a fixed listing fee. Both go through the [`GaugeControllerAdmin`](./gauge-controller-admin.md), which is the `admin` of the `GaugeController`.
 
 :::info[Check if a Gauge has been added to the GaugeController]
 
@@ -52,7 +52,7 @@ If the gauge returns an `int128`, this means the gauge has been added. The retur
 
 :::guard[Guarded Method]
 
-This function is only callable by the `admin` of the contract. The `admin` in this case is the Curve DAO. So, adding a gauge to the `GaugeController` is in the hands of the DAO.
+This function is only callable by the `admin` of the contract, which is the [`GaugeControllerAdmin`](./gauge-controller-admin.md). The Curve DAO adds gauges through [`GaugeControllerAdmin.add_gauge`](./gauge-controller-admin.md#add_gauge), and the [`CurveGaugeLister`](./listing/gauge-lister.md) adds paid listings through the same function.
 
 
 :::
@@ -124,10 +124,10 @@ def add_gauge(addr: address, gauge_type: int128, weight: uint256 = 0):
 
 <Example>
 
-This example adds the gauge at address `0x41af8cC0811DD07F167752B821CF5B11DBa7Ca85` to the `GaugeController`.
+This example adds the gauge at address `0x41af8cC0811DD07F167752B821CF5B11DBa7Ca85` to the `GaugeController` with gauge type `0` and weight `0`. The call is made by the Curve DAO through the `GaugeControllerAdmin`.
 
 ```shell
->>> GaugeController.add_gauge('0x41af8cC0811DD07F167752B821CF5B11DBa7Ca85')
+>>> GaugeControllerAdmin.add_gauge('0x41af8cC0811DD07F167752B821CF5B11DBa7Ca85', 0, 0)
 ```
 
 </Example>
@@ -210,7 +210,7 @@ This example returns the total number of gauges. The value is fetched live from 
 
 ## Vote-Weighting and Gauge Weights
 
-Users who have a positive veCRV balance can use their voting power to vote for specific gauges. Only gauges who have been added to the `GaugeController` by the DAO can be voted for. These gauge weights define how much CRV emissions a gauge receives.
+Users who have a positive veCRV balance can use their voting power to vote for specific gauges. Only gauges that have been added to the `GaugeController` can be voted for. These gauge weights define how much CRV emissions a gauge receives.
 
 Users do not need to allocate 100% of their voting power to a single gauge. They can distribute their voting power across multiple gauges.
 
@@ -714,7 +714,7 @@ def checkpoint_gauge(addr: address):
 
 :::guard[Guarded Method]
 
-This function is only callable by the `admin` of the contract.
+This function is only callable by the `admin` of the contract, which is the [`GaugeControllerAdmin`](./gauge-controller-admin.md). The Curve DAO calls it through [`GaugeControllerAdmin.execute`](./gauge-controller-admin.md#execute).
 
 
 :::
@@ -1430,7 +1430,7 @@ This example returns the type weight for gauge type 0. The value is fetched live
 
 :::guard[Guarded Method]
 
-This function is only callable by the `admin` of the contract.
+This function is only callable by the `admin` of the contract, which is the [`GaugeControllerAdmin`](./gauge-controller-admin.md). The Curve DAO calls it through [`GaugeControllerAdmin.execute`](./gauge-controller-admin.md#execute).
 
 
 :::
@@ -1534,7 +1534,7 @@ This example adds a new gauge type with the name `New Test GaugeType` and a weig
 
 :::guard[Guarded Method]
 
-This function is only callable by the `admin` of the contract.
+This function is only callable by the `admin` of the contract, which is the [`GaugeControllerAdmin`](./gauge-controller-admin.md). The Curve DAO calls it through [`GaugeControllerAdmin.execute`](./gauge-controller-admin.md#execute).
 
 
 :::
@@ -1719,7 +1719,7 @@ This example returns the VotingEscrow contract address. The value is fetched liv
 
 ## Contract Ownership
 
-Admin ownership can be commited by calling `commit_transfer_ownership`. Changes then need to be applied. The current `admin` is the OwnershipAgent, which would require a DAO vote to change it.
+Admin ownership can be committed by calling `commit_transfer_ownership`. Changes then need to be applied. The `admin` is the [`GaugeControllerAdmin`](./gauge-controller-admin.md), whose ownership functions can only be called by the Curve DAO (Ownership Agent), so changing the `admin` requires a DAO vote.
 
 ### `admin`
 ::::description[`GaugeController.admin() -> address: view`]
@@ -1804,7 +1804,7 @@ This example returns the future admin address of the contract. The value is fetc
 
 :::guard[Guarded Method]
 
-This function is only callable by the `admin` of the contract.
+This function is only callable by the `admin` of the contract, which is the [`GaugeControllerAdmin`](./gauge-controller-admin.md). The Curve DAO calls it through [`GaugeControllerAdmin.commit_transfer_ownership`](./gauge-controller-admin.md#commit_transfer_ownership).
 
 
 :::
@@ -1844,7 +1844,7 @@ This example commits the ownership of the contract to `0xd8da6bf26964af9d7eed9e0
 
 ```shell
 >>> GaugeController.admin()
-'0x40907540d8a6C65c637785e8f8B742ae6b0b9968'
+'0x81Bce669b6c72A46A9EEE42525eF7D1B32BEF6F8'
 
 >>> GaugeController.commit_transfer_ownership("0xd8da6bf26964af9d7eed9e03e53415d37aa96045")
 
@@ -1863,7 +1863,7 @@ This example commits the ownership of the contract to `0xd8da6bf26964af9d7eed9e0
 
 :::guard[Guarded Method]
 
-This function is only callable by the `admin` of the contract.
+This function is only callable by the `admin` of the contract, which is the [`GaugeControllerAdmin`](./gauge-controller-admin.md). The Curve DAO calls it through [`GaugeControllerAdmin.apply_transfer_ownership`](./gauge-controller-admin.md#apply_transfer_ownership).
 
 
 :::
@@ -1898,7 +1898,7 @@ This example applies the new ownership of the contract to `0xd8da6bf26964af9d7ee
 
 ```shell
 >>> GaugeController.admin()
-'0x40907540d8a6C65c637785e8f8B742ae6b0b9968'
+'0x81Bce669b6c72A46A9EEE42525eF7D1B32BEF6F8'
 
 >>> GaugeController.apply_transfer_ownership()
 

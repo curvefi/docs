@@ -2,7 +2,7 @@
 
 The `CurveLMCallbackFactory` deploys [`LMCallback`](./lm-callback.md) contracts for Llamalend markets from a single blueprint. An LM Callback acts as a liquidity gauge for the collateral deposited in a market's AMM: once it receives gauge weight in the `GaugeController`, it streams CRV emissions to the market's borrowers.
 
-The factory only deploys callbacks and keeps a registry of them. Deploying a callback does not activate it: a callback starts earning only after it is set as the AMM's liquidity mining callback through the market's `Configurator` and added to the `GaugeController` by the DAO.
+The factory only deploys callbacks and keeps a registry of them. Deploying a callback does not activate it: a callback starts earning only after it is set as the AMM's liquidity mining callback through the market's `Configurator` and added to the `GaugeController`, either by the DAO or through the [`CurveGaugeLister`](../gauges/listing/gauge-lister.md).
 
 Deployment is permissionless. Anyone can call `deploy_lm_callback` for an AMM, while the owner of the factory controls the blueprint, can pause new deployments, and is the account allowed to pause CRV rewards on every callback deployed by this factory (see [`LMCallback.set_killed`](./lm-callback.md#set_killed)).
 
@@ -37,7 +37,7 @@ The call reverts with `"already deployed"` if the AMM's newest callback was crea
 
 The callback constructor reads the collateral token from `_amm.coins(1)` and requires it to have 18 decimals. The function is reentrancy-locked because the blueprint constructor calls into the caller-supplied AMM.
 
-Deploying a callback does not attach it to the AMM. Attaching is done through the market's `Configurator`, and CRV only flows once the DAO has added the callback to the `GaugeController`.
+Deploying a callback does not attach it to the AMM. Attaching is done through the market's `Configurator`, and CRV only flows once the callback has been added to the `GaugeController`.
 
 | Input  | Type      | Description                                               |
 | ------ | --------- | --------------------------------------------------------- |
