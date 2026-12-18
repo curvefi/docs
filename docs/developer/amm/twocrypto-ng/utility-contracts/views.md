@@ -1,37 +1,54 @@
-# Views Contract
+# TwocryptoView
 
+The `TwocryptoView` contract contains view-only methods that quote swaps and liquidity operations for Twocrypto-NG pools. They can be gas-inefficient when called from smart contracts. Every method takes the address of the pool (`swap`) as an argument and reads the pool's state, so one deployment serves all pools.
 
-The Views Contract contains **view-only external methods**, which **may be gas-inefficient when called from within smart contracts**. However, it can be highly useful for searches, aggregators, or other entities looking to integrate with twocrypto-ng pools.
+Pools call this contract through their immutable `VIEW` address for their own [`get_dy`](../pools/twocrypto.md#get_dy), [`get_dx`](../pools/twocrypto.md#get_dx), [`calc_token_amount`](../pools/twocrypto.md#calc_token_amount), [`price_oracle`](../pools/twocrypto.md#price_oracle) and [`lp_price`](../pools/twocrypto.md#lp_price) methods. The invariant math comes from the pool's [`MATH`](math.md) contract.
 
-:::deploy[Contract Source & Deployment]
+:::vyper[`TwocryptoView.vy`]
 
-Source code for this contract is available on [Github](https://github.com/curvefi/twocrypto-ng/blob/main/contracts/main/TwocryptoView.vy). 
-Full list of all deployments can be found [here](../../../deployments.md).
+The source code for the `TwocryptoView.vy` contract can be found on [GitHub](https://github.com/curvefi/twocrypto-ng/blob/173ff54ea2a77c067cf31132487a169ee00f896f/contracts/main/TwocryptoView.vy). The contract is written in [Vyper](https://vyperlang.org/) version `0.4.3`.
 
+The contract is deployed on :logos-ethereum: Ethereum at [`0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af`](https://etherscan.io/address/0xb472d2E89DF938f6b78a7C11B9318EA5bF0860af).
+
+<ContractABI>
+
+```json
+[{"stateMutability":"view","type":"function","name":"lp_price","inputs":[{"name":"price_oracle","type":"uint256"},{"name":"price_scale","type":"uint256"},{"name":"swap","type":"address"}],"outputs":[{"name":"","type":"uint256"}]},{"stateMutability":"view","type":"function","name":"price_oracle","inputs":[{"name":"price_oracle","type":"uint256"},{"name":"price_scale","type":"uint256"},{"name":"swap","type":"address"}],"outputs":[{"name":"","type":"uint256"}]},{"stateMutability":"view","type":"function","name":"get_dy","inputs":[{"name":"i","type":"uint256"},{"name":"j","type":"uint256"},{"name":"dx","type":"uint256"},{"name":"swap","type":"address"}],"outputs":[{"name":"","type":"uint256"}]},{"stateMutability":"view","type":"function","name":"get_dx","inputs":[{"name":"i","type":"uint256"},{"name":"j","type":"uint256"},{"name":"dy","type":"uint256"},{"name":"swap","type":"address"}],"outputs":[{"name":"","type":"uint256"}]},{"stateMutability":"view","type":"function","name":"get_dx","inputs":[{"name":"i","type":"uint256"},{"name":"j","type":"uint256"},{"name":"dy","type":"uint256"},{"name":"swap","type":"address"},{"name":"n_iter","type":"uint256"}],"outputs":[{"name":"","type":"uint256"}]},{"stateMutability":"view","type":"function","name":"calc_withdraw_one_coin","inputs":[{"name":"token_amount","type":"uint256"},{"name":"i","type":"uint256"},{"name":"swap","type":"address"}],"outputs":[{"name":"","type":"uint256"}]},{"stateMutability":"view","type":"function","name":"calc_token_amount","inputs":[{"name":"amounts","type":"uint256[2]"},{"name":"deposit","type":"bool"},{"name":"swap","type":"address"}],"outputs":[{"name":"","type":"uint256"}]},{"stateMutability":"view","type":"function","name":"calc_token_amount","inputs":[{"name":"amounts","type":"uint256[2]"},{"name":"deposit","type":"bool"},{"name":"swap","type":"address"},{"name":"donation","type":"bool"}],"outputs":[{"name":"","type":"uint256"}]},{"stateMutability":"view","type":"function","name":"calc_fee_get_dy","inputs":[{"name":"i","type":"uint256"},{"name":"j","type":"uint256"},{"name":"dx","type":"uint256"},{"name":"swap","type":"address"}],"outputs":[{"name":"","type":"uint256"}]},{"stateMutability":"view","type":"function","name":"calc_fee_token_amount","inputs":[{"name":"amounts","type":"uint256[2]"},{"name":"deposit","type":"bool"},{"name":"swap","type":"address"}],"outputs":[{"name":"","type":"uint256"}]},{"stateMutability":"view","type":"function","name":"calc_fee_token_amount","inputs":[{"name":"amounts","type":"uint256[2]"},{"name":"deposit","type":"bool"},{"name":"swap","type":"address"},{"name":"donation","type":"bool"}],"outputs":[{"name":"","type":"uint256"}]}]
+```
+
+</ContractABI>
+
+:::
+
+:::info
+
+All methods recompute `D` with the current `A` and `gamma` while the pool is ramping, the same way the pool does. In the examples below, `pool` stands for the address of a Twocrypto-NG v3.1.0 pool.
 
 :::
 
 ---
 
-
 ## Exchange Methods
 
 ### `get_dy`
-::::description[`Views.get_dy(i: uint256, j: uint256, dx: uint256, swap: address) -> uint256: view`]
+::::description[`TwocryptoView.get_dy(i: uint256, j: uint256, dx: uint256, swap: address) -> uint256: view`]
 
+Function to calculate the amount of coin `j` received for swapping `dx` of coin `i`, including the swap fee. The fee is the pool's dynamic fee ([`fee_calc`](../pools/twocrypto.md#fee_calc)) at the balances after the swap.
 
-Function to calculate the amount of coin `j` tokens received for swapping in `dx` amount of coin `i` tokens. This function includes fees.
+| Input  | Type      | Description |
+| ------ | --------- | ----------- |
+| `i`    | `uint256` | Index of the input coin. |
+| `j`    | `uint256` | Index of the output coin. |
+| `dx`   | `uint256` | Amount of coin `i` to swap. |
+| `swap` | `address` | Pool address. |
 
-| Input | Type      | Description                                                               |
-|-------|-----------|---------------------------------------------------------------------------|
-| `i`   | `uint256` | Index of the input token (use `pool.coins(i)` to get the coin address at the i-th index). |
-| `j`   | `uint256` | Index of the output token.                                                |
-| `dx`  | `uint256` | Amount of input coin[i] tokens to be swapped.                             |
-| `swap`| `address` | Address of the pool contract where the swap will occur.                   |
-
-Returns: `dy` (`uint256`).
+Returns: amount of coin `j` received (`uint256`).
 
 <SourceCode>
+
+<Tabs>
+<TabItem value="TwocryptoView.vy" label="TwocryptoView.vy">
+
 ```vyper
 @external
 @view
@@ -44,7 +61,7 @@ def get_dy(
 
     # dy = (get_y(x + dx) - y) * (1 - fee)
     dy, xp = self._get_dy_nofee(i, j, dx, swap)
-    dy -= Curve(swap).fee_calc(xp) * dy / 10**10
+    dy -= staticcall Curve(swap).fee_calc(xp) * dy // FEE_PRECISION
 
     return dy
 
@@ -57,7 +74,7 @@ def _get_dy_nofee(
     assert i != j and i < N_COINS and j < N_COINS, "coin index out of range"
     assert dx > 0, "do not exchange 0 coins"
 
-    math: Math = Curve(swap).MATH()
+    math: Math = staticcall Curve(swap).MATH()
 
     xp: uint256[N_COINS] = empty(uint256[N_COINS])
     precisions: uint256[N_COINS] = empty(uint256[N_COINS])
@@ -73,1033 +90,18 @@ def _get_dy_nofee(
     xp[i] += dx
     xp = [
         xp[0] * precisions[0],
-        xp[1] * price_scale * precisions[1] / PRECISION
+        xp[1] * price_scale * precisions[1] // PRECISION
     ]
 
-    y_out: uint256[2] = math.get_y(A, gamma, xp, D, j)
-
+    y_out: uint256[2] = staticcall math.get_y(A, gamma, xp, D, j)
+    assert y_out[0] < xp[j], "unsafe value for y"
     dy: uint256 = xp[j] - y_out[0] - 1
     xp[j] = y_out[0]
     if j > 0:
-        dy = dy * PRECISION / price_scale
-    dy /= precisions[j]
+        dy = dy * PRECISION // price_scale
+    dy //= precisions[j]
 
     return dy, xp
-```
-```vyper
-@external
-@view
-def fee_calc(xp: uint256[N_COINS]) -> uint256:  # <----- For by view contract.
-    """
-    @notice Returns the fee charged by the pool at current state.
-    @param xp The current balances of the pool multiplied by coin precisions.
-    @return uint256 Fee value.
-    """
-    return self._fee(xp)
-
-@internal
-@view
-def _fee(xp: uint256[N_COINS]) -> uint256:
-
-    fee_params: uint256[3] = self._unpack_3(self.packed_fee_params)
-    f: uint256 = xp[0] + xp[1]
-    f = fee_params[2] * 10**18 / (
-        fee_params[2] + 10**18 -
-        (10**18 * N_COINS**N_COINS) * xp[0] / f * xp[1] / f
-    )
-
-    return unsafe_div(
-        fee_params[0] * f + fee_params[1] * (10**18 - f),
-        10**18
-    )
-```
-```vyper
-@external
-@pure
-def get_y(
-    _ANN: uint256,
-    _gamma: uint256,
-    _x: uint256[N_COINS],
-    _D: uint256,
-    i: uint256
-) -> uint256[2]:
-
-    # Safety checks
-    assert _ANN > MIN_A - 1 and _ANN < MAX_A + 1  # dev: unsafe values A
-    assert _gamma > MIN_GAMMA - 1 and _gamma < MAX_GAMMA + 1  # dev: unsafe values gamma
-    assert _D > 10**17 - 1 and _D < 10**15 * 10**18 + 1 # dev: unsafe values D
-
-    ANN: int256 = convert(_ANN, int256)
-    gamma: int256 = convert(_gamma, int256)
-    D: int256 = convert(_D, int256)
-    x_j: int256 = convert(_x[1 - i], int256)
-    gamma2: int256 = unsafe_mul(gamma, gamma)
-
-    # savediv by x_j done here:
-    y: int256 = D**2 / (x_j * N_COINS**2)
-
-    # K0_i: int256 = (10**18 * N_COINS) * x_j / D
-    K0_i: int256 = unsafe_div(10**18 * N_COINS * x_j, D)
-    assert (K0_i > 10**16 * N_COINS - 1) and (K0_i < 10**20 * N_COINS + 1)  # dev: unsafe values x[i]
-
-    ann_gamma2: int256 = ANN * gamma2
-
-    # a = 10**36 / N_COINS**2
-    a: int256 = 10**32
-
-    # b = ANN*D*gamma2/4/10000/x_j/10**4 - 10**32*3 - 2*gamma*10**14
-    b: int256 = (
-        D*ann_gamma2/400000000/x_j
-        - convert(unsafe_mul(10**32, 3), int256)
-        - unsafe_mul(unsafe_mul(2, gamma), 10**14)
-    )
-
-    # c = 10**32*3 + 4*gamma*10**14 + gamma2/10**4 + 4*ANN*gamma2*x_j/D/10000/4/10**4 - 4*ANN*gamma2/10000/4/10**4
-    c: int256 = (
-        unsafe_mul(10**32, convert(3, int256))
-        + unsafe_mul(unsafe_mul(4, gamma), 10**14)
-        + unsafe_div(gamma2, 10**4)
-        + unsafe_div(unsafe_div(unsafe_mul(4, ann_gamma2), 400000000) * x_j, D)
-        - unsafe_div(unsafe_mul(4, ann_gamma2), 400000000)
-    )
-
-    # d = -(10**18+gamma)**2 / 10**4
-    d: int256 = -unsafe_div(unsafe_add(10**18, gamma) **2, 10**4)
-
-    # delta0: int256 = 3*a*c/b - b
-    delta0: int256 = 3 * a * c / b - b  # safediv by b
-
-    # delta1: int256 = 9*a*c/b - 2*b - 27*a**2/b*d/b
-    delta1: int256 = 3 * delta0 + b - 27*a**2/b*d/b
-
-    divider: int256 = 1
-    threshold: int256 = min(min(abs(delta0), abs(delta1)), a)
-    if threshold > 10**48:
-        divider = 10**30
-    elif threshold > 10**46:
-        divider = 10**28
-    elif threshold > 10**44:
-        divider = 10**26
-    elif threshold > 10**42:
-        divider = 10**24
-    elif threshold > 10**40:
-        divider = 10**22
-    elif threshold > 10**38:
-        divider = 10**20
-    elif threshold > 10**36:
-        divider = 10**18
-    elif threshold > 10**34:
-        divider = 10**16
-    elif threshold > 10**32:
-        divider = 10**14
-    elif threshold > 10**30:
-        divider = 10**12
-    elif threshold > 10**28:
-        divider = 10**10
-    elif threshold > 10**26:
-        divider = 10**8
-    elif threshold > 10**24:
-        divider = 10**6
-    elif threshold > 10**20:
-        divider = 10**2
-
-    a = unsafe_div(a, divider)
-    b = unsafe_div(b, divider)
-    c = unsafe_div(c, divider)
-    d = unsafe_div(d, divider)
-
-    # delta0 = 3*a*c/b - b: here we can do more unsafe ops now:
-    delta0 = unsafe_div(unsafe_mul(unsafe_mul(3, a), c), b) - b
-
-    # delta1 = 9*a*c/b - 2*b - 27*a**2/b*d/b
-    delta1 = 3 * delta0 + b - unsafe_div(unsafe_mul(unsafe_div(unsafe_mul(27, a**2), b), d), b)
-
-    # sqrt_arg: int256 = delta1**2 + 4*delta0**2/b*delta0
-    sqrt_arg: int256 = delta1**2 + unsafe_mul(unsafe_div(4*delta0**2, b), delta0)
-    sqrt_val: int256 = 0
-    if sqrt_arg > 0:
-        sqrt_val = convert(isqrt(convert(sqrt_arg, uint256)), int256)
-    else:
-        return [
-            self._newton_y(_ANN, _gamma, _x, _D, i),
-            0
-        ]
-
-    b_cbrt: int256 = 0
-    if b > 0:
-        b_cbrt = convert(self._cbrt(convert(b, uint256)), int256)
-    else:
-        b_cbrt = -convert(self._cbrt(convert(-b, uint256)), int256)
-
-    second_cbrt: int256 = 0
-    if delta1 > 0:
-        # second_cbrt = convert(self._cbrt(convert((delta1 + sqrt_val), uint256) / 2), int256)
-        second_cbrt = convert(self._cbrt(convert(unsafe_add(delta1, sqrt_val), uint256) / 2), int256)
-    else:
-        # second_cbrt = -convert(self._cbrt(convert(unsafe_sub(sqrt_val, delta1), uint256) / 2), int256)
-        second_cbrt = -convert(self._cbrt(unsafe_div(convert(unsafe_sub(sqrt_val, delta1), uint256), 2)), int256)
-
-    # C1: int256 = b_cbrt**2/10**18*second_cbrt/10**18
-    C1: int256 = unsafe_div(unsafe_mul(unsafe_div(b_cbrt**2, 10**18), second_cbrt), 10**18)
-
-    # root: int256 = (10**18*C1 - 10**18*b - 10**18*b*delta0/C1)/(3*a), keep 2 safe ops here.
-    root: int256 = (unsafe_mul(10**18, C1) - unsafe_mul(10**18, b) - unsafe_mul(10**18, b)/C1*delta0)/unsafe_mul(3, a)
-
-    # y_out: uint256[2] =  [
-    #     convert(D**2/x_j*root/4/10**18, uint256),   # <--- y
-    #     convert(root, uint256)  # <----------------------- K0Prev
-    # ]
-    y_out: uint256[2] = [convert(unsafe_div(unsafe_div(unsafe_mul(unsafe_div(D**2, x_j), root), 4), 10**18), uint256), convert(root, uint256)]
-
-    frac: uint256 = unsafe_div(y_out[0] * 10**18, _D)
-    assert (frac >= 10**16 - 1) and (frac < 10**20 + 1)  # dev: unsafe value for y
-
-    return y_out
-```
-</SourceCode>
-
-<Example>
-
-
-```shell
->>> Views.get_dy(0, 1, 100, pool)   # swaps 100 tokens coin(0) to coin(1) within "pool"
-returns dy                          # tokens received
-```
-
-
-</Example>
-
-
-::::
-
-### `get_dx`
-::::description[`Views.get_dx(i: uint256, j: uint256, dy: uint256, swap: address) -> uint256: view`]
-
-
-Getter method for the amount of coin `i` tokens required to input for swapping out `dy` amount of coin `j`.
-
-| Input | Type      | Description                                                                |
-|-------|-----------|----------------------------------------------------------------------------|
-| `i`   | `uint256` | Index of the input token (use `pool.coins(i)` to get the coin address at the i-th index). |
-| `j`   | `uint256` | Index of the output token.                                                 |
-| `dy`  | `uint256` | Desired amount of output coin[j] tokens to receive.                        |
-| `swap`| `address` | Address of the pool contract where the swap will occur.                    |
-
-Returns: `dx` (`uint256`).
-
-<SourceCode>
-```vyper
-@view
-@external
-def get_dx(
-    i: uint256, j: uint256, dy: uint256, swap: address
-) -> uint256:
-
-    dx: uint256 = 0
-    xp: uint256[N_COINS] = empty(uint256[N_COINS])
-    fee_dy: uint256 = 0
-    _dy: uint256 = dy
-
-    # for more precise dx (but never exact), increase num loops
-    for k in range(5):
-        dx, xp = self._get_dx_fee(i, j, _dy, swap)
-        fee_dy = Curve(swap).fee_calc(xp) * _dy / 10**10
-        _dy = dy + fee_dy + 1
-
-    return dx
-
-@internal
-@view
-def _get_dx_fee(
-    i: uint256, j: uint256, dy: uint256, swap: address
-) -> (uint256, uint256[N_COINS]):
-
-    # here, dy must include fees (and 1 wei offset)
-
-    assert i != j and i < N_COINS and j < N_COINS, "coin index out of range"
-    assert dy > 0, "do not exchange out 0 coins"
-
-    math: Math = Curve(swap).MATH()
-
-    xp: uint256[N_COINS] = empty(uint256[N_COINS])
-    precisions: uint256[N_COINS] = empty(uint256[N_COINS])
-    price_scale: uint256 = 0
-    D: uint256 = 0
-    token_supply: uint256 = 0
-    A: uint256 = 0
-    gamma: uint256 = 0
-
-    xp, D, token_supply, price_scale, A, gamma, precisions = self._prep_calc(swap)
-
-    # adjust xp with output dy. dy contains fee element, which we handle later
-    # (hence this internal method is called _get_dx_fee)
-    xp[j] -= dy
-    xp = [xp[0] * precisions[0], xp[1] * price_scale * precisions[1] / PRECISION]
-
-    x_out: uint256[2] = math.get_y(A, gamma, xp, D, i)
-    dx: uint256 = x_out[0] - xp[i]
-    xp[i] = x_out[0]
-
-    if i > 0:
-        dx = dx * PRECISION / price_scale
-    dx /= precisions[i]
-
-    return dx, xp
-```
-```vyper
-@external
-@view
-def fee_calc(xp: uint256[N_COINS]) -> uint256:  # <----- For by view contract.
-    """
-    @notice Returns the fee charged by the pool at current state.
-    @param xp The current balances of the pool multiplied by coin precisions.
-    @return uint256 Fee value.
-    """
-    return self._fee(xp)
-
-@internal
-@view
-def _fee(xp: uint256[N_COINS]) -> uint256:
-
-    fee_params: uint256[3] = self._unpack_3(self.packed_fee_params)
-    f: uint256 = xp[0] + xp[1]
-    f = fee_params[2] * 10**18 / (
-        fee_params[2] + 10**18 -
-        (10**18 * N_COINS**N_COINS) * xp[0] / f * xp[1] / f
-    )
-
-    return unsafe_div(
-        fee_params[0] * f + fee_params[1] * (10**18 - f),
-        10**18
-    )
-```
-```vyper
-@external
-@pure
-def get_y(
-    _ANN: uint256,
-    _gamma: uint256,
-    _x: uint256[N_COINS],
-    _D: uint256,
-    i: uint256
-) -> uint256[2]:
-
-    # Safety checks
-    assert _ANN > MIN_A - 1 and _ANN < MAX_A + 1  # dev: unsafe values A
-    assert _gamma > MIN_GAMMA - 1 and _gamma < MAX_GAMMA + 1  # dev: unsafe values gamma
-    assert _D > 10**17 - 1 and _D < 10**15 * 10**18 + 1 # dev: unsafe values D
-
-    ANN: int256 = convert(_ANN, int256)
-    gamma: int256 = convert(_gamma, int256)
-    D: int256 = convert(_D, int256)
-    x_j: int256 = convert(_x[1 - i], int256)
-    gamma2: int256 = unsafe_mul(gamma, gamma)
-
-    # savediv by x_j done here:
-    y: int256 = D**2 / (x_j * N_COINS**2)
-
-    # K0_i: int256 = (10**18 * N_COINS) * x_j / D
-    K0_i: int256 = unsafe_div(10**18 * N_COINS * x_j, D)
-    assert (K0_i > 10**16 * N_COINS - 1) and (K0_i < 10**20 * N_COINS + 1)  # dev: unsafe values x[i]
-
-    ann_gamma2: int256 = ANN * gamma2
-
-    # a = 10**36 / N_COINS**2
-    a: int256 = 10**32
-
-    # b = ANN*D*gamma2/4/10000/x_j/10**4 - 10**32*3 - 2*gamma*10**14
-    b: int256 = (
-        D*ann_gamma2/400000000/x_j
-        - convert(unsafe_mul(10**32, 3), int256)
-        - unsafe_mul(unsafe_mul(2, gamma), 10**14)
-    )
-
-    # c = 10**32*3 + 4*gamma*10**14 + gamma2/10**4 + 4*ANN*gamma2*x_j/D/10000/4/10**4 - 4*ANN*gamma2/10000/4/10**4
-    c: int256 = (
-        unsafe_mul(10**32, convert(3, int256))
-        + unsafe_mul(unsafe_mul(4, gamma), 10**14)
-        + unsafe_div(gamma2, 10**4)
-        + unsafe_div(unsafe_div(unsafe_mul(4, ann_gamma2), 400000000) * x_j, D)
-        - unsafe_div(unsafe_mul(4, ann_gamma2), 400000000)
-    )
-
-    # d = -(10**18+gamma)**2 / 10**4
-    d: int256 = -unsafe_div(unsafe_add(10**18, gamma) **2, 10**4)
-
-    # delta0: int256 = 3*a*c/b - b
-    delta0: int256 = 3 * a * c / b - b  # safediv by b
-
-    # delta1: int256 = 9*a*c/b - 2*b - 27*a**2/b*d/b
-    delta1: int256 = 3 * delta0 + b - 27*a**2/b*d/b
-
-    divider: int256 = 1
-    threshold: int256 = min(min(abs(delta0), abs(delta1)), a)
-    if threshold > 10**48:
-        divider = 10**30
-    elif threshold > 10**46:
-        divider = 10**28
-    elif threshold > 10**44:
-        divider = 10**26
-    elif threshold > 10**42:
-        divider = 10**24
-    elif threshold > 10**40:
-        divider = 10**22
-    elif threshold > 10**38:
-        divider = 10**20
-    elif threshold > 10**36:
-        divider = 10**18
-    elif threshold > 10**34:
-        divider = 10**16
-    elif threshold > 10**32:
-        divider = 10**14
-    elif threshold > 10**30:
-        divider = 10**12
-    elif threshold > 10**28:
-        divider = 10**10
-    elif threshold > 10**26:
-        divider = 10**8
-    elif threshold > 10**24:
-        divider = 10**6
-    elif threshold > 10**20:
-        divider = 10**2
-
-    a = unsafe_div(a, divider)
-    b = unsafe_div(b, divider)
-    c = unsafe_div(c, divider)
-    d = unsafe_div(d, divider)
-
-    # delta0 = 3*a*c/b - b: here we can do more unsafe ops now:
-    delta0 = unsafe_div(unsafe_mul(unsafe_mul(3, a), c), b) - b
-
-    # delta1 = 9*a*c/b - 2*b - 27*a**2/b*d/b
-    delta1 = 3 * delta0 + b - unsafe_div(unsafe_mul(unsafe_div(unsafe_mul(27, a**2), b), d), b)
-
-    # sqrt_arg: int256 = delta1**2 + 4*delta0**2/b*delta0
-    sqrt_arg: int256 = delta1**2 + unsafe_mul(unsafe_div(4*delta0**2, b), delta0)
-    sqrt_val: int256 = 0
-    if sqrt_arg > 0:
-        sqrt_val = convert(isqrt(convert(sqrt_arg, uint256)), int256)
-    else:
-        return [
-            self._newton_y(_ANN, _gamma, _x, _D, i),
-            0
-        ]
-
-    b_cbrt: int256 = 0
-    if b > 0:
-        b_cbrt = convert(self._cbrt(convert(b, uint256)), int256)
-    else:
-        b_cbrt = -convert(self._cbrt(convert(-b, uint256)), int256)
-
-    second_cbrt: int256 = 0
-    if delta1 > 0:
-        # second_cbrt = convert(self._cbrt(convert((delta1 + sqrt_val), uint256) / 2), int256)
-        second_cbrt = convert(self._cbrt(convert(unsafe_add(delta1, sqrt_val), uint256) / 2), int256)
-    else:
-        # second_cbrt = -convert(self._cbrt(convert(unsafe_sub(sqrt_val, delta1), uint256) / 2), int256)
-        second_cbrt = -convert(self._cbrt(unsafe_div(convert(unsafe_sub(sqrt_val, delta1), uint256), 2)), int256)
-
-    # C1: int256 = b_cbrt**2/10**18*second_cbrt/10**18
-    C1: int256 = unsafe_div(unsafe_mul(unsafe_div(b_cbrt**2, 10**18), second_cbrt), 10**18)
-
-    # root: int256 = (10**18*C1 - 10**18*b - 10**18*b*delta0/C1)/(3*a), keep 2 safe ops here.
-    root: int256 = (unsafe_mul(10**18, C1) - unsafe_mul(10**18, b) - unsafe_mul(10**18, b)/C1*delta0)/unsafe_mul(3, a)
-
-    # y_out: uint256[2] =  [
-    #     convert(D**2/x_j*root/4/10**18, uint256),   # <--- y
-    #     convert(root, uint256)  # <----------------------- K0Prev
-    # ]
-    y_out: uint256[2] = [convert(unsafe_div(unsafe_div(unsafe_mul(unsafe_div(D**2, x_j), root), 4), 10**18), uint256), convert(root, uint256)]
-
-    frac: uint256 = unsafe_div(y_out[0] * 10**18, _D)
-    assert (frac >= 10**16 - 1) and (frac < 10**20 + 1)  # dev: unsafe value for y
-
-    return y_out
-```
-</SourceCode>
-
-<Example>
-
-
-```shell
->>> Views.get_dx(0, 1, 100, pool)       # how much of coin(0) to input in order to get 100 of coin(1)
-returns dx
-```
-
-
-</Example>
-
-
-::::
-
-### `calc_fee_get_dy`
-::::description[`Views.calc_fee_get_dy(i: uint256, j: uint256, dx: uint256, swap: address) -> uint256: view`]
-
-
-Function to calculate the fees for `get_dy`.
-
-| Input | Type      | Description                                                               |
-|-------|-----------|---------------------------------------------------------------------------|
-| `i`   | `uint256` | Index of the input token (use `pool.coins(i)` to get the coin address at the i-th index). |
-| `j`   | `uint256` | Index of the output token.                                                |
-| `dx`  | `uint256` | Amount of input coin[i] tokens.                                           |
-| `swap`| `address` | Address of the pool contract.                                             |
-
-Returns: Approximate fee (`uint256`).
-
-
-<SourceCode>
-```vyper
-@external
-@view
-def calc_fee_get_dy(i: uint256, j: uint256, dx: uint256, swap: address
-) -> uint256:
-
-    dy: uint256 = 0
-    xp: uint256[N_COINS] = empty(uint256[N_COINS])
-    dy, xp = self._get_dy_nofee(i, j, dx, swap)
-
-    return Curve(swap).fee_calc(xp) * dy / 10**10
-
-@internal
-@view
-def _get_dy_nofee(
-    i: uint256, j: uint256, dx: uint256, swap: address
-) -> (uint256, uint256[N_COINS]):
-
-    assert i != j and i < N_COINS and j < N_COINS, "coin index out of range"
-    assert dx > 0, "do not exchange 0 coins"
-
-    math: Math = Curve(swap).MATH()
-
-    xp: uint256[N_COINS] = empty(uint256[N_COINS])
-    precisions: uint256[N_COINS] = empty(uint256[N_COINS])
-    price_scale: uint256 = 0
-    D: uint256 = 0
-    token_supply: uint256 = 0
-    A: uint256 = 0
-    gamma: uint256 = 0
-
-    xp, D, token_supply, price_scale, A, gamma, precisions = self._prep_calc(swap)
-
-    # adjust xp with input dx
-    xp[i] += dx
-    xp = [
-        xp[0] * precisions[0],
-        xp[1] * price_scale * precisions[1] / PRECISION
-    ]
-
-    y_out: uint256[2] = math.get_y(A, gamma, xp, D, j)
-
-    dy: uint256 = xp[j] - y_out[0] - 1
-    xp[j] = y_out[0]
-    if j > 0:
-        dy = dy * PRECISION / price_scale
-    dy /= precisions[j]
-
-    return dy, xp
-```
-```vyper
-@external
-@view
-def fee_calc(xp: uint256[N_COINS]) -> uint256:  # <----- For by view contract.
-    """
-    @notice Returns the fee charged by the pool at current state.
-    @param xp The current balances of the pool multiplied by coin precisions.
-    @return uint256 Fee value.
-    """
-    return self._fee(xp)
-
-@internal
-@view
-def _fee(xp: uint256[N_COINS]) -> uint256:
-
-    fee_params: uint256[3] = self._unpack_3(self.packed_fee_params)
-    f: uint256 = xp[0] + xp[1]
-    f = fee_params[2] * 10**18 / (
-        fee_params[2] + 10**18 -
-        (10**18 * N_COINS**N_COINS) * xp[0] / f * xp[1] / f
-    )
-
-    return unsafe_div(
-        fee_params[0] * f + fee_params[1] * (10**18 - f),
-        10**18
-    )
-```
-```vyper
-@external
-@pure
-def get_y(
-    _ANN: uint256,
-    _gamma: uint256,
-    _x: uint256[N_COINS],
-    _D: uint256,
-    i: uint256
-) -> uint256[2]:
-
-    # Safety checks
-    assert _ANN > MIN_A - 1 and _ANN < MAX_A + 1  # dev: unsafe values A
-    assert _gamma > MIN_GAMMA - 1 and _gamma < MAX_GAMMA + 1  # dev: unsafe values gamma
-    assert _D > 10**17 - 1 and _D < 10**15 * 10**18 + 1 # dev: unsafe values D
-
-    ANN: int256 = convert(_ANN, int256)
-    gamma: int256 = convert(_gamma, int256)
-    D: int256 = convert(_D, int256)
-    x_j: int256 = convert(_x[1 - i], int256)
-    gamma2: int256 = unsafe_mul(gamma, gamma)
-
-    # savediv by x_j done here:
-    y: int256 = D**2 / (x_j * N_COINS**2)
-
-    # K0_i: int256 = (10**18 * N_COINS) * x_j / D
-    K0_i: int256 = unsafe_div(10**18 * N_COINS * x_j, D)
-    assert (K0_i > 10**16 * N_COINS - 1) and (K0_i < 10**20 * N_COINS + 1)  # dev: unsafe values x[i]
-
-    ann_gamma2: int256 = ANN * gamma2
-
-    # a = 10**36 / N_COINS**2
-    a: int256 = 10**32
-
-    # b = ANN*D*gamma2/4/10000/x_j/10**4 - 10**32*3 - 2*gamma*10**14
-    b: int256 = (
-        D*ann_gamma2/400000000/x_j
-        - convert(unsafe_mul(10**32, 3), int256)
-        - unsafe_mul(unsafe_mul(2, gamma), 10**14)
-    )
-
-    # c = 10**32*3 + 4*gamma*10**14 + gamma2/10**4 + 4*ANN*gamma2*x_j/D/10000/4/10**4 - 4*ANN*gamma2/10000/4/10**4
-    c: int256 = (
-        unsafe_mul(10**32, convert(3, int256))
-        + unsafe_mul(unsafe_mul(4, gamma), 10**14)
-        + unsafe_div(gamma2, 10**4)
-        + unsafe_div(unsafe_div(unsafe_mul(4, ann_gamma2), 400000000) * x_j, D)
-        - unsafe_div(unsafe_mul(4, ann_gamma2), 400000000)
-    )
-
-    # d = -(10**18+gamma)**2 / 10**4
-    d: int256 = -unsafe_div(unsafe_add(10**18, gamma) **2, 10**4)
-
-    # delta0: int256 = 3*a*c/b - b
-    delta0: int256 = 3 * a * c / b - b  # safediv by b
-
-    # delta1: int256 = 9*a*c/b - 2*b - 27*a**2/b*d/b
-    delta1: int256 = 3 * delta0 + b - 27*a**2/b*d/b
-
-    divider: int256 = 1
-    threshold: int256 = min(min(abs(delta0), abs(delta1)), a)
-    if threshold > 10**48:
-        divider = 10**30
-    elif threshold > 10**46:
-        divider = 10**28
-    elif threshold > 10**44:
-        divider = 10**26
-    elif threshold > 10**42:
-        divider = 10**24
-    elif threshold > 10**40:
-        divider = 10**22
-    elif threshold > 10**38:
-        divider = 10**20
-    elif threshold > 10**36:
-        divider = 10**18
-    elif threshold > 10**34:
-        divider = 10**16
-    elif threshold > 10**32:
-        divider = 10**14
-    elif threshold > 10**30:
-        divider = 10**12
-    elif threshold > 10**28:
-        divider = 10**10
-    elif threshold > 10**26:
-        divider = 10**8
-    elif threshold > 10**24:
-        divider = 10**6
-    elif threshold > 10**20:
-        divider = 10**2
-
-    a = unsafe_div(a, divider)
-    b = unsafe_div(b, divider)
-    c = unsafe_div(c, divider)
-    d = unsafe_div(d, divider)
-
-    # delta0 = 3*a*c/b - b: here we can do more unsafe ops now:
-    delta0 = unsafe_div(unsafe_mul(unsafe_mul(3, a), c), b) - b
-
-    # delta1 = 9*a*c/b - 2*b - 27*a**2/b*d/b
-    delta1 = 3 * delta0 + b - unsafe_div(unsafe_mul(unsafe_div(unsafe_mul(27, a**2), b), d), b)
-
-    # sqrt_arg: int256 = delta1**2 + 4*delta0**2/b*delta0
-    sqrt_arg: int256 = delta1**2 + unsafe_mul(unsafe_div(4*delta0**2, b), delta0)
-    sqrt_val: int256 = 0
-    if sqrt_arg > 0:
-        sqrt_val = convert(isqrt(convert(sqrt_arg, uint256)), int256)
-    else:
-        return [
-            self._newton_y(_ANN, _gamma, _x, _D, i),
-            0
-        ]
-
-    b_cbrt: int256 = 0
-    if b > 0:
-        b_cbrt = convert(self._cbrt(convert(b, uint256)), int256)
-    else:
-        b_cbrt = -convert(self._cbrt(convert(-b, uint256)), int256)
-
-    second_cbrt: int256 = 0
-    if delta1 > 0:
-        # second_cbrt = convert(self._cbrt(convert((delta1 + sqrt_val), uint256) / 2), int256)
-        second_cbrt = convert(self._cbrt(convert(unsafe_add(delta1, sqrt_val), uint256) / 2), int256)
-    else:
-        # second_cbrt = -convert(self._cbrt(convert(unsafe_sub(sqrt_val, delta1), uint256) / 2), int256)
-        second_cbrt = -convert(self._cbrt(unsafe_div(convert(unsafe_sub(sqrt_val, delta1), uint256), 2)), int256)
-
-    # C1: int256 = b_cbrt**2/10**18*second_cbrt/10**18
-    C1: int256 = unsafe_div(unsafe_mul(unsafe_div(b_cbrt**2, 10**18), second_cbrt), 10**18)
-
-    # root: int256 = (10**18*C1 - 10**18*b - 10**18*b*delta0/C1)/(3*a), keep 2 safe ops here.
-    root: int256 = (unsafe_mul(10**18, C1) - unsafe_mul(10**18, b) - unsafe_mul(10**18, b)/C1*delta0)/unsafe_mul(3, a)
-
-    # y_out: uint256[2] =  [
-    #     convert(D**2/x_j*root/4/10**18, uint256),   # <--- y
-    #     convert(root, uint256)  # <----------------------- K0Prev
-    # ]
-    y_out: uint256[2] = [convert(unsafe_div(unsafe_div(unsafe_mul(unsafe_div(D**2, x_j), root), 4), 10**18), uint256), convert(root, uint256)]
-
-    frac: uint256 = unsafe_div(y_out[0] * 10**18, _D)
-    assert (frac >= 10**16 - 1) and (frac < 10**20 + 1)  # dev: unsafe value for y
-
-    return y_out
-```
-</SourceCode>
-
-<Example>
-
-
-```shell
->>> Views.calc_fee_get_dy(0, 1, 100, pool)      # calculate fees for swapping 100 of coin 0 for coin 1
-returns approx_fee                              
-```
-
-
-</Example>
-
-
-::::
-
-## Methods for Adding/Removing Liquidity
-
-### `calc_withdraw_one_coin`
-::::description[`Views.calc_withdraw_one_coin(token_amount: uint256, i: uint256, swap: address) -> uint256: view`]
-
-
-Function to calculate the output tokens (including fees) received when withdrawing LP tokens as a single coin.
-
-| Input         | Type      | Description                                                      |
-|---------------|-----------|------------------------------------------------------------------|
-| `token_amount`| `uint256` | Amount of LP tokens to be withdrawn.                             |
-| `i`           | `uint256` | Index of the coin to withdraw in (use `Pool.coins(i)` to get the coin address at the i-th index). |
-| `swap`        | `address` | Address of the pool from which to withdraw.                      |
-
-Returns: `dy` (`uint256`).
-
-<SourceCode>
-```vyper
-@view
-@external
-def calc_withdraw_one_coin(
-    token_amount: uint256, i: uint256, swap: address
-) -> uint256:
-
-    return self._calc_withdraw_one_coin(token_amount, i, swap)[0]
-
-@internal
-@view
-def _calc_withdraw_one_coin(
-    token_amount: uint256,
-    i: uint256,
-    swap: address
-) -> (uint256, uint256):
-
-    token_supply: uint256 = Curve(swap).totalSupply()
-    assert token_amount <= token_supply  # dev: token amount more than supply
-    assert i < N_COINS  # dev: coin out of range
-
-    math: Math = Curve(swap).MATH()
-
-    xx: uint256[N_COINS] = empty(uint256[N_COINS])
-    for k in range(N_COINS):
-        xx[k] = Curve(swap).balances(k)
-
-    precisions: uint256[N_COINS] = Curve(swap).precisions()
-    A: uint256 = Curve(swap).A()
-    gamma: uint256 = Curve(swap).gamma()
-    D0: uint256 = 0
-    p: uint256 = 0
-
-    price_scale_i: uint256 = Curve(swap).price_scale() * precisions[1]
-    xp: uint256[N_COINS] = [
-        xx[0] * precisions[0],
-        unsafe_div(xx[1] * price_scale_i, PRECISION)
-    ]
-    if i == 0:
-        price_scale_i = PRECISION * precisions[0]
-
-    if Curve(swap).future_A_gamma_time() > block.timestamp:
-        D0 = math.newton_D(A, gamma, xp, 0)
-    else:
-        D0 = Curve(swap).D()
-
-    D: uint256 = D0
-
-    fee: uint256 = self._fee(xp, swap)
-    dD: uint256 = token_amount * D / token_supply
-
-    D_fee: uint256 = fee * dD / (2 * 10**10) + 1
-    approx_fee: uint256 = N_COINS * D_fee * xx[i] / D
-
-    D -= (dD - D_fee)
-
-    y_out: uint256[2] = math.get_y(A, gamma, xp, D, i)
-    dy: uint256 = (xp[i] - y_out[0]) * PRECISION / price_scale_i
-    xp[i] = y_out[0]
-
-    return dy, approx_fee
-```
-```vyper
-@external
-@pure
-def get_y(
-    _ANN: uint256,
-    _gamma: uint256,
-    _x: uint256[N_COINS],
-    _D: uint256,
-    i: uint256
-) -> uint256[2]:
-
-    # Safety checks
-    assert _ANN > MIN_A - 1 and _ANN < MAX_A + 1  # dev: unsafe values A
-    assert _gamma > MIN_GAMMA - 1 and _gamma < MAX_GAMMA + 1  # dev: unsafe values gamma
-    assert _D > 10**17 - 1 and _D < 10**15 * 10**18 + 1 # dev: unsafe values D
-
-    ANN: int256 = convert(_ANN, int256)
-    gamma: int256 = convert(_gamma, int256)
-    D: int256 = convert(_D, int256)
-    x_j: int256 = convert(_x[1 - i], int256)
-    gamma2: int256 = unsafe_mul(gamma, gamma)
-
-    # savediv by x_j done here:
-    y: int256 = D**2 / (x_j * N_COINS**2)
-
-    # K0_i: int256 = (10**18 * N_COINS) * x_j / D
-    K0_i: int256 = unsafe_div(10**18 * N_COINS * x_j, D)
-    assert (K0_i > 10**16 * N_COINS - 1) and (K0_i < 10**20 * N_COINS + 1)  # dev: unsafe values x[i]
-
-    ann_gamma2: int256 = ANN * gamma2
-
-    # a = 10**36 / N_COINS**2
-    a: int256 = 10**32
-
-    # b = ANN*D*gamma2/4/10000/x_j/10**4 - 10**32*3 - 2*gamma*10**14
-    b: int256 = (
-        D*ann_gamma2/400000000/x_j
-        - convert(unsafe_mul(10**32, 3), int256)
-        - unsafe_mul(unsafe_mul(2, gamma), 10**14)
-    )
-
-    # c = 10**32*3 + 4*gamma*10**14 + gamma2/10**4 + 4*ANN*gamma2*x_j/D/10000/4/10**4 - 4*ANN*gamma2/10000/4/10**4
-    c: int256 = (
-        unsafe_mul(10**32, convert(3, int256))
-        + unsafe_mul(unsafe_mul(4, gamma), 10**14)
-        + unsafe_div(gamma2, 10**4)
-        + unsafe_div(unsafe_div(unsafe_mul(4, ann_gamma2), 400000000) * x_j, D)
-        - unsafe_div(unsafe_mul(4, ann_gamma2), 400000000)
-    )
-
-    # d = -(10**18+gamma)**2 / 10**4
-    d: int256 = -unsafe_div(unsafe_add(10**18, gamma) **2, 10**4)
-
-    # delta0: int256 = 3*a*c/b - b
-    delta0: int256 = 3 * a * c / b - b  # safediv by b
-
-    # delta1: int256 = 9*a*c/b - 2*b - 27*a**2/b*d/b
-    delta1: int256 = 3 * delta0 + b - 27*a**2/b*d/b
-
-    divider: int256 = 1
-    threshold: int256 = min(min(abs(delta0), abs(delta1)), a)
-    if threshold > 10**48:
-        divider = 10**30
-    elif threshold > 10**46:
-        divider = 10**28
-    elif threshold > 10**44:
-        divider = 10**26
-    elif threshold > 10**42:
-        divider = 10**24
-    elif threshold > 10**40:
-        divider = 10**22
-    elif threshold > 10**38:
-        divider = 10**20
-    elif threshold > 10**36:
-        divider = 10**18
-    elif threshold > 10**34:
-        divider = 10**16
-    elif threshold > 10**32:
-        divider = 10**14
-    elif threshold > 10**30:
-        divider = 10**12
-    elif threshold > 10**28:
-        divider = 10**10
-    elif threshold > 10**26:
-        divider = 10**8
-    elif threshold > 10**24:
-        divider = 10**6
-    elif threshold > 10**20:
-        divider = 10**2
-
-    a = unsafe_div(a, divider)
-    b = unsafe_div(b, divider)
-    c = unsafe_div(c, divider)
-    d = unsafe_div(d, divider)
-
-    # delta0 = 3*a*c/b - b: here we can do more unsafe ops now:
-    delta0 = unsafe_div(unsafe_mul(unsafe_mul(3, a), c), b) - b
-
-    # delta1 = 9*a*c/b - 2*b - 27*a**2/b*d/b
-    delta1 = 3 * delta0 + b - unsafe_div(unsafe_mul(unsafe_div(unsafe_mul(27, a**2), b), d), b)
-
-    # sqrt_arg: int256 = delta1**2 + 4*delta0**2/b*delta0
-    sqrt_arg: int256 = delta1**2 + unsafe_mul(unsafe_div(4*delta0**2, b), delta0)
-    sqrt_val: int256 = 0
-    if sqrt_arg > 0:
-        sqrt_val = convert(isqrt(convert(sqrt_arg, uint256)), int256)
-    else:
-        return [
-            self._newton_y(_ANN, _gamma, _x, _D, i),
-            0
-        ]
-
-    b_cbrt: int256 = 0
-    if b > 0:
-        b_cbrt = convert(self._cbrt(convert(b, uint256)), int256)
-    else:
-        b_cbrt = -convert(self._cbrt(convert(-b, uint256)), int256)
-
-    second_cbrt: int256 = 0
-    if delta1 > 0:
-        # second_cbrt = convert(self._cbrt(convert((delta1 + sqrt_val), uint256) / 2), int256)
-        second_cbrt = convert(self._cbrt(convert(unsafe_add(delta1, sqrt_val), uint256) / 2), int256)
-    else:
-        # second_cbrt = -convert(self._cbrt(convert(unsafe_sub(sqrt_val, delta1), uint256) / 2), int256)
-        second_cbrt = -convert(self._cbrt(unsafe_div(convert(unsafe_sub(sqrt_val, delta1), uint256), 2)), int256)
-
-    # C1: int256 = b_cbrt**2/10**18*second_cbrt/10**18
-    C1: int256 = unsafe_div(unsafe_mul(unsafe_div(b_cbrt**2, 10**18), second_cbrt), 10**18)
-
-    # root: int256 = (10**18*C1 - 10**18*b - 10**18*b*delta0/C1)/(3*a), keep 2 safe ops here.
-    root: int256 = (unsafe_mul(10**18, C1) - unsafe_mul(10**18, b) - unsafe_mul(10**18, b)/C1*delta0)/unsafe_mul(3, a)
-
-    # y_out: uint256[2] =  [
-    #     convert(D**2/x_j*root/4/10**18, uint256),   # <--- y
-    #     convert(root, uint256)  # <----------------------- K0Prev
-    # ]
-    y_out: uint256[2] = [convert(unsafe_div(unsafe_div(unsafe_mul(unsafe_div(D**2, x_j), root), 4), 10**18), uint256), convert(root, uint256)]
-
-    frac: uint256 = unsafe_div(y_out[0] * 10**18, _D)
-    assert (frac >= 10**16 - 1) and (frac < 10**20 + 1)  # dev: unsafe value for y
-
-    return y_out
-```
-</SourceCode>
-
-<Example>
-
-
-```shell
->>> Views.calc_withdraw_one_coin(100, 0, pool)      # withdraw 100 lp tokens in as coin(0) from "pool"
-returns dy                                          # amount of tokens received
-```
-
-
-</Example>
-
-
-::::
-
-### `calc_token_amount`
-::::description[`Views.calc_token_amount(amounts: uint256[N_COINS], deposit: bool, swap: address) -> uint256: view`]
-
-
-Function to calculate LP tokens to be minted or burned when depositing or removing `amounts` of coins to or from the pool.
-
-| Input    | Type                | Description                                                          |
-|----------|---------------------|----------------------------------------------------------------------|
-| `amounts`| `uint256[N_COINS]`  | Array of amounts of coins being deposited or withdrawn.              |
-| `deposit`| `bool`              | Indicates the action: `True` for deposit, `False` for withdrawal.   |
-| `swap`   | `address`           | Address of the pool contract involved in the transaction.            |
-
-Returns: `d_token` (`uint256`).
-
-<SourceCode>
-```vyper
-@view
-@external
-def calc_token_amount(
-    amounts: uint256[N_COINS], deposit: bool, swap: address
-) -> uint256:
-
-    d_token: uint256 = 0
-    amountsp: uint256[N_COINS] = empty(uint256[N_COINS])
-    xp: uint256[N_COINS] = empty(uint256[N_COINS])
-
-    d_token, amountsp, xp = self._calc_dtoken_nofee(amounts, deposit, swap)
-    d_token -= (
-        Curve(swap).calc_token_fee(amountsp, xp) * d_token / 10**10 + 1
-    )
-
-    return d_token
-
-@internal
-@view
-def _calc_dtoken_nofee(
-    amounts: uint256[N_COINS], deposit: bool, swap: address
-) -> (uint256, uint256[N_COINS], uint256[N_COINS]):
-
-    math: Math = Curve(swap).MATH()
-
-    xp: uint256[N_COINS] = empty(uint256[N_COINS])
-    precisions: uint256[N_COINS] = empty(uint256[N_COINS])
-    price_scale: uint256 = 0
-    D0: uint256 = 0
-    token_supply: uint256 = 0
-    A: uint256 = 0
-    gamma: uint256 = 0
-
-    xp, D0, token_supply, price_scale, A, gamma, precisions = self._prep_calc(swap)
-
-    amountsp: uint256[N_COINS] = amounts
-    if deposit:
-        for k in range(N_COINS):
-            xp[k] += amounts[k]
-    else:
-        for k in range(N_COINS):
-            xp[k] -= amounts[k]
-
-    xp = [
-        xp[0] * precisions[0],
-        xp[1] * price_scale * precisions[1] / PRECISION
-    ]
-    amountsp = [
-        amountsp[0]* precisions[0],
-        amountsp[1] * price_scale * precisions[1] / PRECISION
-    ]
-
-    D: uint256 = math.newton_D(A, gamma, xp, 0)
-    d_token: uint256 = token_supply * D / D0
-
-    if deposit:
-        d_token -= token_supply
-    else:
-        d_token = token_supply - d_token
-
-    return d_token, amountsp, xp
 
 @internal
 @view
@@ -1113,16 +115,16 @@ def _prep_calc(swap: address) -> (
     uint256[N_COINS]
 ):
 
-    precisions: uint256[N_COINS] = Curve(swap).precisions()
-    token_supply: uint256 = Curve(swap).totalSupply()
+    precisions: uint256[N_COINS] = staticcall Curve(swap).precisions()
+    token_supply: uint256 = staticcall Curve(swap).totalSupply()
     xp: uint256[N_COINS] = empty(uint256[N_COINS])
-    for k in range(N_COINS):
-        xp[k] = Curve(swap).balances(k)
+    for k: uint256 in range(N_COINS):
+        xp[k] = staticcall Curve(swap).balances(k)
 
-    price_scale: uint256 = Curve(swap).price_scale()
+    price_scale: uint256 = staticcall Curve(swap).price_scale()
 
-    A: uint256 = Curve(swap).A()
-    gamma: uint256 = Curve(swap).gamma()
+    A: uint256 = staticcall Curve(swap).A()
+    gamma: uint256 = staticcall Curve(swap).gamma()
     D: uint256 = self._calc_D_ramp(
         A, gamma, xp, precisions, price_scale, swap
     )
@@ -1140,513 +142,494 @@ def _calc_D_ramp(
     swap: address
 ) -> uint256:
 
-    math: Math = Curve(swap).MATH()
-    D: uint256 = Curve(swap).D()
-    if Curve(swap).future_A_gamma_time() > block.timestamp:
+    math: Math = staticcall Curve(swap).MATH()
+    D: uint256 = staticcall Curve(swap).D()
+    if staticcall Curve(swap).future_A_gamma_time() > staticcall Curve(swap).last_timestamp():
         _xp: uint256[N_COINS] = xp
         _xp[0] *= precisions[0]
-        _xp[1] = _xp[1] * price_scale * precisions[1] / PRECISION
-        D = math.newton_D(A, gamma, _xp, 0)
+        _xp[1] = _xp[1] * price_scale * precisions[1] // PRECISION
+        D = staticcall math.newton_D(A, gamma, _xp, 0)
 
     return D
 ```
+
+</TabItem>
+<TabItem value="Twocrypto.vy" label="Twocrypto.vy">
+
 ```vyper
 @external
 @view
-def calc_token_fee(
-    amounts: uint256[N_COINS], xp: uint256[N_COINS]
-) -> uint256:
+def fee_calc(xp: uint256[N_COINS]) -> uint256:  # <----- For by view contract.
     """
-    @notice Returns the fee charged on the given amounts for add_liquidity.
-    @param amounts The amounts of coins being added to the pool.
+    @notice Returns the fee charged by the pool at current state.
     @param xp The current balances of the pool multiplied by coin precisions.
-    @return uint256 Fee charged.
+    @return uint256 Fee value.
     """
-    return self._calc_token_fee(amounts, xp)
+    return self._fee(xp)
 
-@view
 @internal
-def _calc_token_fee(amounts: uint256[N_COINS], xp: uint256[N_COINS]) -> uint256:
-    # fee = sum(amounts_i - avg(amounts)) * fee' / sum(amounts)
-    fee: uint256 = unsafe_div(
-        unsafe_mul(self._fee(xp), N_COINS),
-        unsafe_mul(4, unsafe_sub(N_COINS, 1))
-    )
-
-    S: uint256 = 0
-    for _x in amounts:
-        S += _x
-
-    avg: uint256 = unsafe_div(S, N_COINS)
-    Sdiff: uint256 = 0
-
-    for _x in amounts:
-        if _x > avg:
-            Sdiff += unsafe_sub(_x, avg)
-        else:
-            Sdiff += unsafe_sub(avg, _x)
-
-    return fee * Sdiff / S + NOISE_FEE
-```
-```vyper
-@external
 @view
-def newton_D(ANN: uint256, gamma: uint256, x_unsorted: uint256[N_COINS], K0_prev: uint256 = 0) -> uint256:
-    """
-    Finding the invariant using Newton method.
-    ANN is higher by the factor A_MULTIPLIER
-    ANN is already A * N**N
-    """
+def _fee(xp: uint256[N_COINS]) -> uint256:
 
-    # Safety checks
-    assert ANN > MIN_A - 1 and ANN < MAX_A + 1  # dev: unsafe values A
-    assert gamma > MIN_GAMMA - 1 and gamma < MAX_GAMMA + 1  # dev: unsafe values gamma
+    if self.POLICY != empty(Policy):
+        fee: uint256 = staticcall self.POLICY.get_fee(xp)
+        if fee != 0:
+            # if policy returns 0 we fallback to pool's internal logic
+            return min(MAX_FEE, max(MIN_FEE, fee))
 
-    # Initial value of invariant D is that for constant-product invariant
-    x: uint256[N_COINS] = x_unsorted
-    if x[0] < x[1]:
-        x = [x_unsorted[1], x_unsorted[0]]
+    # unpack mid_fee, out_fee, fee_gamma
+    fee_params: uint256[3] = self._unpack_3(self.packed_fee_params)
 
-    assert x[0] > 10**9 - 1 and x[0] < 10**15 * 10**18 + 1  # dev: unsafe values x[0]
-    assert unsafe_div(x[1] * 10**18, x[0]) > 10**14 - 1  # dev: unsafe values x[i] (input)
+    # warm up variable with sum of balances
+    B: uint256 = xp[0] + xp[1]
 
-    S: uint256 = unsafe_add(x[0], x[1])  # can unsafe add here because we checked x[0] bounds
+    # balance indicator that goes from 10**18 (perfect pool balance) to 0 (very imbalanced, 100:1 and worse)
+    # N^N * (xp[0] * xp[1]) / (xp[0] + xp[1])**2
+    B = PRECISION * N_COINS**N_COINS * xp[0] // B * xp[1] // B
 
-    D: uint256 = 0
-    if K0_prev == 0:
-        D = N_COINS * isqrt(unsafe_mul(x[0], x[1]))
-    else:
-        # D = isqrt(x[0] * x[1] * 4 / K0_prev * 10**18)
-        D = isqrt(unsafe_mul(unsafe_div(unsafe_mul(unsafe_mul(4, x[0]), x[1]), K0_prev), 10**18))
-        if S < D:
-            D = S
+    # regulate slope using fee_gamma
+    # fee_gamma * balance_term / (fee_gamma * balance_term + 1 - balance_term)
+    B = fee_params[2] * B // (unsafe_div(fee_params[2] * B, 10**18)  + 10**18 - B)
 
-    __g1k0: uint256 = gamma + 10**18
-    diff: uint256 = 0
-
-    for i in range(255):
-        D_prev: uint256 = D
-        assert D > 0
-        # Unsafe division by D and D_prev is now safe
-
-        # K0: uint256 = 10**18
-        # for _x in x:
-        #     K0 = K0 * _x * N_COINS / D
-        # collapsed for 2 coins
-        K0: uint256 = unsafe_div(unsafe_div((10**18 * N_COINS**2) * x[0], D) * x[1], D)
-
-        _g1k0: uint256 = __g1k0
-        if _g1k0 > K0:
-            _g1k0 = unsafe_add(unsafe_sub(_g1k0, K0), 1)  # > 0
-        else:
-            _g1k0 = unsafe_add(unsafe_sub(K0, _g1k0), 1)  # > 0
-
-        # D / (A * N**N) * _g1k0**2 / gamma**2
-        mul1: uint256 = unsafe_div(unsafe_div(unsafe_div(10**18 * D, gamma) * _g1k0, gamma) * _g1k0 * A_MULTIPLIER, ANN)
-
-        # 2*N*K0 / _g1k0
-        mul2: uint256 = unsafe_div(((2 * 10**18) * N_COINS) * K0, _g1k0)
-
-        # calculate neg_fprime. here K0 > 0 is being validated (safediv).
-        neg_fprime: uint256 = (S + unsafe_div(S * mul2, 10**18)) + mul1 * N_COINS / K0 - unsafe_div(mul2 * D, 10**18)
-
-        # D -= f / fprime; neg_fprime safediv being validated
-        D_plus: uint256 = D * (neg_fprime + S) / neg_fprime
-        D_minus: uint256 = unsafe_div(D * D,  neg_fprime)
-        if 10**18 > K0:
-            D_minus += unsafe_div(unsafe_div(D * unsafe_div(mul1, neg_fprime), 10**18) * unsafe_sub(10**18, K0), K0)
-        else:
-            D_minus -= unsafe_div(unsafe_div(D * unsafe_div(mul1, neg_fprime), 10**18) * unsafe_sub(K0, 10**18), K0)
-
-        if D_plus > D_minus:
-            D = unsafe_sub(D_plus, D_minus)
-        else:
-            D = unsafe_div(unsafe_sub(D_minus, D_plus), 2)
-
-        if D > D_prev:
-            diff = unsafe_sub(D, D_prev)
-        else:
-            diff = unsafe_sub(D_prev, D)
-
-        if diff * 10**14 < max(10**16, D):  # Could reduce precision for gas efficiency here
-
-            for _x in x:
-                frac: uint256 = _x * 10**18 / D
-                assert (frac >= 10**16 - 1) and (frac < 10**20 + 1)  # dev: unsafe values x[i]
-            return D
-
-    raise "Did not converge"
+    # mid_fee * B + out_fee * (1 - B)
+    fee: uint256 = unsafe_div(fee_params[0] * B + fee_params[1] * (10**18 - B), 10**18)
+    return min(MAX_FEE, max(MIN_FEE, fee))
 ```
+
+</TabItem>
+</Tabs>
+
 </SourceCode>
 
 <Example>
 
-
 ```shell
->>> Views.calc_token_amount([100, 100], True, pool)     # depositing 100 of each coin into "pool"
-returns d_token                                         # LP tokens to be minted
->>> Views.calc_token_amount([100, 100], False, pool)    # withdrawing 100 of each coin from "pool"
-returns d_token                                         # LP tokens to be burned
+>>> TwocryptoView.get_dy(0, 1, 1000000000000000000, pool)
 ```
-
 
 </Example>
 
-
 ::::
 
-### `calc_fee_withdraw_one_coin`
-::::description[`Views.calc_fee_withdraw_one_coin(token_amount: uint256, i: uint256, swap: address) -> uint256: view`]
+### `get_dx`
+::::description[`TwocryptoView.get_dx(i: uint256, j: uint256, dy: uint256, swap: address, n_iter: uint256 = 5) -> uint256: view`]
 
+Function to calculate the amount of coin `i` needed to receive `dy` of coin `j`, including the swap fee. The result is an approximation: the method solves for the input needed to receive `dy` plus the fee, recomputes the fee at the resulting balances and repeats this `n_iter` times. More iterations give a closer estimate, but the result is never exact.
 
-Function to calculate the fee for `withdraw_one_coin`.
+| Input    | Type      | Description |
+| -------- | --------- | ----------- |
+| `i`      | `uint256` | Index of the input coin. |
+| `j`      | `uint256` | Index of the output coin. |
+| `dy`     | `uint256` | Amount of coin `j` to receive. |
+| `swap`   | `address` | Pool address. |
+| `n_iter` | `uint256` | Number of iterations (maximum `100`). Defaults to `5`. |
 
-| Input         | Type      | Description                                                               |
-|---------------|-----------|---------------------------------------------------------------------------|
-| `token_amount`| `uint256` | Amount of LP tokens involved in the withdrawal.                           |
-| `i`           | `uint256` | Index of the token to be withdrawn (use `pool.coins(i)` to get the coin address at the i-th index). |
-| `swap`        | `address` | Address of the pool contract from which the withdrawal is being made.     |
-
-Returns: Approximate fee (`uint256`).
+Returns: approximate amount of coin `i` needed (`uint256`).
 
 <SourceCode>
+
+<Tabs>
+<TabItem value="TwocryptoView.vy" label="TwocryptoView.vy">
+
 ```vyper
-@external
 @view
-def calc_fee_withdraw_one_coin(
-    token_amount: uint256, i: uint256, swap: address
+@external
+def get_dx(
+    i: uint256, j: uint256, dy: uint256, swap: address, n_iter: uint256 = 5
 ) -> uint256:
 
-    return self._calc_withdraw_one_coin(token_amount, i, swap)[1]
+    dx: uint256 = 0
+    xp: uint256[N_COINS] = empty(uint256[N_COINS])
+    fee_dy: uint256 = 0
+    _dy: uint256 = dy
+
+    # for more precise dx (but never exact), increase num loops
+    for k: uint256 in range(n_iter, bound=100):
+        dx, xp = self._get_dx_fee(i, j, _dy, swap)
+        fee_dy = staticcall Curve(swap).fee_calc(xp) * _dy // FEE_PRECISION
+        _dy = dy + fee_dy + 1
+
+    return dx
 
 @internal
 @view
-def _calc_withdraw_one_coin(
-    token_amount: uint256,
-    i: uint256,
+def _get_dx_fee(
+    i: uint256, j: uint256, dy: uint256, swap: address
+) -> (uint256, uint256[N_COINS]):
+
+    # here, dy must include fees (and 1 wei offset)
+
+    assert i != j and i < N_COINS and j < N_COINS, "coin index out of range"
+    assert dy > 0, "do not exchange out 0 coins"
+
+    math: Math = staticcall Curve(swap).MATH()
+
+    xp: uint256[N_COINS] = empty(uint256[N_COINS])
+    precisions: uint256[N_COINS] = empty(uint256[N_COINS])
+    price_scale: uint256 = 0
+    D: uint256 = 0
+    token_supply: uint256 = 0
+    A: uint256 = 0
+    gamma: uint256 = 0
+
+    xp, D, token_supply, price_scale, A, gamma, precisions = self._prep_calc(swap)
+
+    # adjust xp with output dy. dy contains fee element, which we handle later
+    # (hence this internal method is called _get_dx_fee)
+    xp[j] -= dy
+    xp = [xp[0] * precisions[0], xp[1] * price_scale * precisions[1] // PRECISION]
+
+    x_out: uint256[2] = staticcall math.get_y(A, gamma, xp, D, i)
+    dx: uint256 = x_out[0] - xp[i]
+    xp[i] = x_out[0]
+
+    if i > 0:
+        dx = dx * PRECISION // price_scale
+    dx //= precisions[i]
+
+    return dx, xp
+
+@internal
+@view
+def _prep_calc(swap: address) -> (
+    uint256[N_COINS],
+    uint256,
+    uint256,
+    uint256,
+    uint256,
+    uint256,
+    uint256[N_COINS]
+):
+
+    precisions: uint256[N_COINS] = staticcall Curve(swap).precisions()
+    token_supply: uint256 = staticcall Curve(swap).totalSupply()
+    xp: uint256[N_COINS] = empty(uint256[N_COINS])
+    for k: uint256 in range(N_COINS):
+        xp[k] = staticcall Curve(swap).balances(k)
+
+    price_scale: uint256 = staticcall Curve(swap).price_scale()
+
+    A: uint256 = staticcall Curve(swap).A()
+    gamma: uint256 = staticcall Curve(swap).gamma()
+    D: uint256 = self._calc_D_ramp(
+        A, gamma, xp, precisions, price_scale, swap
+    )
+
+    return xp, D, token_supply, price_scale, A, gamma, precisions
+
+@internal
+@view
+def _calc_D_ramp(
+    A: uint256,
+    gamma: uint256,
+    xp: uint256[N_COINS],
+    precisions: uint256[N_COINS],
+    price_scale: uint256,
     swap: address
-) -> (uint256, uint256):
+) -> uint256:
 
-    token_supply: uint256 = Curve(swap).totalSupply()
-    assert token_amount <= token_supply  # dev: token amount more than supply
-    assert i < N_COINS  # dev: coin out of range
+    math: Math = staticcall Curve(swap).MATH()
+    D: uint256 = staticcall Curve(swap).D()
+    if staticcall Curve(swap).future_A_gamma_time() > staticcall Curve(swap).last_timestamp():
+        _xp: uint256[N_COINS] = xp
+        _xp[0] *= precisions[0]
+        _xp[1] = _xp[1] * price_scale * precisions[1] // PRECISION
+        D = staticcall math.newton_D(A, gamma, _xp, 0)
 
-    math: Math = Curve(swap).MATH()
-
-    xx: uint256[N_COINS] = empty(uint256[N_COINS])
-    for k in range(N_COINS):
-        xx[k] = Curve(swap).balances(k)
-
-    precisions: uint256[N_COINS] = Curve(swap).precisions()
-    A: uint256 = Curve(swap).A()
-    gamma: uint256 = Curve(swap).gamma()
-    D0: uint256 = 0
-    p: uint256 = 0
-
-    price_scale_i: uint256 = Curve(swap).price_scale() * precisions[1]
-    xp: uint256[N_COINS] = [
-        xx[0] * precisions[0],
-        unsafe_div(xx[1] * price_scale_i, PRECISION)
-    ]
-    if i == 0:
-        price_scale_i = PRECISION * precisions[0]
-
-    if Curve(swap).future_A_gamma_time() > block.timestamp:
-        D0 = math.newton_D(A, gamma, xp, 0)
-    else:
-        D0 = Curve(swap).D()
-
-    D: uint256 = D0
-
-    fee: uint256 = self._fee(xp, swap)
-    dD: uint256 = token_amount * D / token_supply
-
-    D_fee: uint256 = fee * dD / (2 * 10**10) + 1
-    approx_fee: uint256 = N_COINS * D_fee * xx[i] / D
-
-    D -= (dD - D_fee)
-
-    y_out: uint256[2] = math.get_y(A, gamma, xp, D, i)
-    dy: uint256 = (xp[i] - y_out[0]) * PRECISION / price_scale_i
-    xp[i] = y_out[0]
-
-    return dy, approx_fee
+    return D
 ```
+
+</TabItem>
+<TabItem value="Twocrypto.vy" label="Twocrypto.vy">
+
 ```vyper
 @external
-@pure
-def get_y(
-    _ANN: uint256,
-    _gamma: uint256,
-    _x: uint256[N_COINS],
-    _D: uint256,
-    i: uint256
-) -> uint256[2]:
-
-    # Safety checks
-    assert _ANN > MIN_A - 1 and _ANN < MAX_A + 1  # dev: unsafe values A
-    assert _gamma > MIN_GAMMA - 1 and _gamma < MAX_GAMMA + 1  # dev: unsafe values gamma
-    assert _D > 10**17 - 1 and _D < 10**15 * 10**18 + 1 # dev: unsafe values D
-
-    ANN: int256 = convert(_ANN, int256)
-    gamma: int256 = convert(_gamma, int256)
-    D: int256 = convert(_D, int256)
-    x_j: int256 = convert(_x[1 - i], int256)
-    gamma2: int256 = unsafe_mul(gamma, gamma)
-
-    # savediv by x_j done here:
-    y: int256 = D**2 / (x_j * N_COINS**2)
-
-    # K0_i: int256 = (10**18 * N_COINS) * x_j / D
-    K0_i: int256 = unsafe_div(10**18 * N_COINS * x_j, D)
-    assert (K0_i > 10**16 * N_COINS - 1) and (K0_i < 10**20 * N_COINS + 1)  # dev: unsafe values x[i]
-
-    ann_gamma2: int256 = ANN * gamma2
-
-    # a = 10**36 / N_COINS**2
-    a: int256 = 10**32
-
-    # b = ANN*D*gamma2/4/10000/x_j/10**4 - 10**32*3 - 2*gamma*10**14
-    b: int256 = (
-        D*ann_gamma2/400000000/x_j
-        - convert(unsafe_mul(10**32, 3), int256)
-        - unsafe_mul(unsafe_mul(2, gamma), 10**14)
-    )
-
-    # c = 10**32*3 + 4*gamma*10**14 + gamma2/10**4 + 4*ANN*gamma2*x_j/D/10000/4/10**4 - 4*ANN*gamma2/10000/4/10**4
-    c: int256 = (
-        unsafe_mul(10**32, convert(3, int256))
-        + unsafe_mul(unsafe_mul(4, gamma), 10**14)
-        + unsafe_div(gamma2, 10**4)
-        + unsafe_div(unsafe_div(unsafe_mul(4, ann_gamma2), 400000000) * x_j, D)
-        - unsafe_div(unsafe_mul(4, ann_gamma2), 400000000)
-    )
-
-    # d = -(10**18+gamma)**2 / 10**4
-    d: int256 = -unsafe_div(unsafe_add(10**18, gamma) **2, 10**4)
-
-    # delta0: int256 = 3*a*c/b - b
-    delta0: int256 = 3 * a * c / b - b  # safediv by b
-
-    # delta1: int256 = 9*a*c/b - 2*b - 27*a**2/b*d/b
-    delta1: int256 = 3 * delta0 + b - 27*a**2/b*d/b
-
-    divider: int256 = 1
-    threshold: int256 = min(min(abs(delta0), abs(delta1)), a)
-    if threshold > 10**48:
-        divider = 10**30
-    elif threshold > 10**46:
-        divider = 10**28
-    elif threshold > 10**44:
-        divider = 10**26
-    elif threshold > 10**42:
-        divider = 10**24
-    elif threshold > 10**40:
-        divider = 10**22
-    elif threshold > 10**38:
-        divider = 10**20
-    elif threshold > 10**36:
-        divider = 10**18
-    elif threshold > 10**34:
-        divider = 10**16
-    elif threshold > 10**32:
-        divider = 10**14
-    elif threshold > 10**30:
-        divider = 10**12
-    elif threshold > 10**28:
-        divider = 10**10
-    elif threshold > 10**26:
-        divider = 10**8
-    elif threshold > 10**24:
-        divider = 10**6
-    elif threshold > 10**20:
-        divider = 10**2
-
-    a = unsafe_div(a, divider)
-    b = unsafe_div(b, divider)
-    c = unsafe_div(c, divider)
-    d = unsafe_div(d, divider)
-
-    # delta0 = 3*a*c/b - b: here we can do more unsafe ops now:
-    delta0 = unsafe_div(unsafe_mul(unsafe_mul(3, a), c), b) - b
-
-    # delta1 = 9*a*c/b - 2*b - 27*a**2/b*d/b
-    delta1 = 3 * delta0 + b - unsafe_div(unsafe_mul(unsafe_div(unsafe_mul(27, a**2), b), d), b)
-
-    # sqrt_arg: int256 = delta1**2 + 4*delta0**2/b*delta0
-    sqrt_arg: int256 = delta1**2 + unsafe_mul(unsafe_div(4*delta0**2, b), delta0)
-    sqrt_val: int256 = 0
-    if sqrt_arg > 0:
-        sqrt_val = convert(isqrt(convert(sqrt_arg, uint256)), int256)
-    else:
-        return [
-            self._newton_y(_ANN, _gamma, _x, _D, i),
-            0
-        ]
-
-    b_cbrt: int256 = 0
-    if b > 0:
-        b_cbrt = convert(self._cbrt(convert(b, uint256)), int256)
-    else:
-        b_cbrt = -convert(self._cbrt(convert(-b, uint256)), int256)
-
-    second_cbrt: int256 = 0
-    if delta1 > 0:
-        # second_cbrt = convert(self._cbrt(convert((delta1 + sqrt_val), uint256) / 2), int256)
-        second_cbrt = convert(self._cbrt(convert(unsafe_add(delta1, sqrt_val), uint256) / 2), int256)
-    else:
-        # second_cbrt = -convert(self._cbrt(convert(unsafe_sub(sqrt_val, delta1), uint256) / 2), int256)
-        second_cbrt = -convert(self._cbrt(unsafe_div(convert(unsafe_sub(sqrt_val, delta1), uint256), 2)), int256)
-
-    # C1: int256 = b_cbrt**2/10**18*second_cbrt/10**18
-    C1: int256 = unsafe_div(unsafe_mul(unsafe_div(b_cbrt**2, 10**18), second_cbrt), 10**18)
-
-    # root: int256 = (10**18*C1 - 10**18*b - 10**18*b*delta0/C1)/(3*a), keep 2 safe ops here.
-    root: int256 = (unsafe_mul(10**18, C1) - unsafe_mul(10**18, b) - unsafe_mul(10**18, b)/C1*delta0)/unsafe_mul(3, a)
-
-    # y_out: uint256[2] =  [
-    #     convert(D**2/x_j*root/4/10**18, uint256),   # <--- y
-    #     convert(root, uint256)  # <----------------------- K0Prev
-    # ]
-    y_out: uint256[2] = [convert(unsafe_div(unsafe_div(unsafe_mul(unsafe_div(D**2, x_j), root), 4), 10**18), uint256), convert(root, uint256)]
-
-    frac: uint256 = unsafe_div(y_out[0] * 10**18, _D)
-    assert (frac >= 10**16 - 1) and (frac < 10**20 + 1)  # dev: unsafe value for y
-
-    return y_out
-
-@external
 @view
-def newton_D(ANN: uint256, gamma: uint256, x_unsorted: uint256[N_COINS], K0_prev: uint256 = 0) -> uint256:
+def fee_calc(xp: uint256[N_COINS]) -> uint256:  # <----- For by view contract.
     """
-    Finding the invariant using Newton method.
-    ANN is higher by the factor A_MULTIPLIER
-    ANN is already A * N**N
+    @notice Returns the fee charged by the pool at current state.
+    @param xp The current balances of the pool multiplied by coin precisions.
+    @return uint256 Fee value.
     """
+    return self._fee(xp)
 
-    # Safety checks
-    assert ANN > MIN_A - 1 and ANN < MAX_A + 1  # dev: unsafe values A
-    assert gamma > MIN_GAMMA - 1 and gamma < MAX_GAMMA + 1  # dev: unsafe values gamma
+@internal
+@view
+def _fee(xp: uint256[N_COINS]) -> uint256:
 
-    # Initial value of invariant D is that for constant-product invariant
-    x: uint256[N_COINS] = x_unsorted
-    if x[0] < x[1]:
-        x = [x_unsorted[1], x_unsorted[0]]
+    if self.POLICY != empty(Policy):
+        fee: uint256 = staticcall self.POLICY.get_fee(xp)
+        if fee != 0:
+            # if policy returns 0 we fallback to pool's internal logic
+            return min(MAX_FEE, max(MIN_FEE, fee))
 
-    assert x[0] > 10**9 - 1 and x[0] < 10**15 * 10**18 + 1  # dev: unsafe values x[0]
-    assert unsafe_div(x[1] * 10**18, x[0]) > 10**14 - 1  # dev: unsafe values x[i] (input)
+    # unpack mid_fee, out_fee, fee_gamma
+    fee_params: uint256[3] = self._unpack_3(self.packed_fee_params)
 
-    S: uint256 = unsafe_add(x[0], x[1])  # can unsafe add here because we checked x[0] bounds
+    # warm up variable with sum of balances
+    B: uint256 = xp[0] + xp[1]
 
-    D: uint256 = 0
-    if K0_prev == 0:
-        D = N_COINS * isqrt(unsafe_mul(x[0], x[1]))
-    else:
-        # D = isqrt(x[0] * x[1] * 4 / K0_prev * 10**18)
-        D = isqrt(unsafe_mul(unsafe_div(unsafe_mul(unsafe_mul(4, x[0]), x[1]), K0_prev), 10**18))
-        if S < D:
-            D = S
+    # balance indicator that goes from 10**18 (perfect pool balance) to 0 (very imbalanced, 100:1 and worse)
+    # N^N * (xp[0] * xp[1]) / (xp[0] + xp[1])**2
+    B = PRECISION * N_COINS**N_COINS * xp[0] // B * xp[1] // B
 
-    __g1k0: uint256 = gamma + 10**18
-    diff: uint256 = 0
+    # regulate slope using fee_gamma
+    # fee_gamma * balance_term / (fee_gamma * balance_term + 1 - balance_term)
+    B = fee_params[2] * B // (unsafe_div(fee_params[2] * B, 10**18)  + 10**18 - B)
 
-    for i in range(255):
-        D_prev: uint256 = D
-        assert D > 0
-        # Unsafe division by D and D_prev is now safe
-
-        # K0: uint256 = 10**18
-        # for _x in x:
-        #     K0 = K0 * _x * N_COINS / D
-        # collapsed for 2 coins
-        K0: uint256 = unsafe_div(unsafe_div((10**18 * N_COINS**2) * x[0], D) * x[1], D)
-
-        _g1k0: uint256 = __g1k0
-        if _g1k0 > K0:
-            _g1k0 = unsafe_add(unsafe_sub(_g1k0, K0), 1)  # > 0
-        else:
-            _g1k0 = unsafe_add(unsafe_sub(K0, _g1k0), 1)  # > 0
-
-        # D / (A * N**N) * _g1k0**2 / gamma**2
-        mul1: uint256 = unsafe_div(unsafe_div(unsafe_div(10**18 * D, gamma) * _g1k0, gamma) * _g1k0 * A_MULTIPLIER, ANN)
-
-        # 2*N*K0 / _g1k0
-        mul2: uint256 = unsafe_div(((2 * 10**18) * N_COINS) * K0, _g1k0)
-
-        # calculate neg_fprime. here K0 > 0 is being validated (safediv).
-        neg_fprime: uint256 = (S + unsafe_div(S * mul2, 10**18)) + mul1 * N_COINS / K0 - unsafe_div(mul2 * D, 10**18)
-
-        # D -= f / fprime; neg_fprime safediv being validated
-        D_plus: uint256 = D * (neg_fprime + S) / neg_fprime
-        D_minus: uint256 = unsafe_div(D * D,  neg_fprime)
-        if 10**18 > K0:
-            D_minus += unsafe_div(unsafe_div(D * unsafe_div(mul1, neg_fprime), 10**18) * unsafe_sub(10**18, K0), K0)
-        else:
-            D_minus -= unsafe_div(unsafe_div(D * unsafe_div(mul1, neg_fprime), 10**18) * unsafe_sub(K0, 10**18), K0)
-
-        if D_plus > D_minus:
-            D = unsafe_sub(D_plus, D_minus)
-        else:
-            D = unsafe_div(unsafe_sub(D_minus, D_plus), 2)
-
-        if D > D_prev:
-            diff = unsafe_sub(D, D_prev)
-        else:
-            diff = unsafe_sub(D_prev, D)
-
-        if diff * 10**14 < max(10**16, D):  # Could reduce precision for gas efficiency here
-
-            for _x in x:
-                frac: uint256 = _x * 10**18 / D
-                assert (frac >= 10**16 - 1) and (frac < 10**20 + 1)  # dev: unsafe values x[i]
-            return D
-
-    raise "Did not converge"
+    # mid_fee * B + out_fee * (1 - B)
+    fee: uint256 = unsafe_div(fee_params[0] * B + fee_params[1] * (10**18 - B), 10**18)
+    return min(MAX_FEE, max(MIN_FEE, fee))
 ```
+
+</TabItem>
+</Tabs>
+
 </SourceCode>
 
 <Example>
 
-
 ```shell
->>> Views.calc_fee_withdraw_one_coin(100, 0, pool)      # withdrawing 100 lp tokens in coin(0)
-returns apporx_fee                                      # approx fee 
+>>> TwocryptoView.get_dx(0, 1, 1000000000000000000, pool)
+>>> TwocryptoView.get_dx(0, 1, 1000000000000000000, pool, 10)
 ```
-
 
 </Example>
 
+::::
+
+### `calc_fee_get_dy`
+::::description[`TwocryptoView.calc_fee_get_dy(i: uint256, j: uint256, dx: uint256, swap: address) -> uint256: view`]
+
+Function to calculate the fee charged when swapping `dx` of coin `i` for coin `j`, in units of coin `j`. This is the amount subtracted from the output in [`get_dy`](#get_dy).
+
+| Input  | Type      | Description |
+| ------ | --------- | ----------- |
+| `i`    | `uint256` | Index of the input coin. |
+| `j`    | `uint256` | Index of the output coin. |
+| `dx`   | `uint256` | Amount of coin `i` to swap. |
+| `swap` | `address` | Pool address. |
+
+Returns: fee in coin `j` (`uint256`).
+
+<SourceCode>
+
+<Tabs>
+<TabItem value="TwocryptoView.vy" label="TwocryptoView.vy">
+
+```vyper
+@external
+@view
+def calc_fee_get_dy(i: uint256, j: uint256, dx: uint256, swap: address
+) -> uint256:
+
+    dy: uint256 = 0
+    xp: uint256[N_COINS] = empty(uint256[N_COINS])
+    dy, xp = self._get_dy_nofee(i, j, dx, swap)
+
+    return (staticcall Curve(swap).fee_calc(xp)) * dy // FEE_PRECISION
+
+@internal
+@view
+def _get_dy_nofee(
+    i: uint256, j: uint256, dx: uint256, swap: address
+) -> (uint256, uint256[N_COINS]):
+
+    assert i != j and i < N_COINS and j < N_COINS, "coin index out of range"
+    assert dx > 0, "do not exchange 0 coins"
+
+    math: Math = staticcall Curve(swap).MATH()
+
+    xp: uint256[N_COINS] = empty(uint256[N_COINS])
+    precisions: uint256[N_COINS] = empty(uint256[N_COINS])
+    price_scale: uint256 = 0
+    D: uint256 = 0
+    token_supply: uint256 = 0
+    A: uint256 = 0
+    gamma: uint256 = 0
+
+    xp, D, token_supply, price_scale, A, gamma, precisions = self._prep_calc(swap)
+
+    # adjust xp with input dx
+    xp[i] += dx
+    xp = [
+        xp[0] * precisions[0],
+        xp[1] * price_scale * precisions[1] // PRECISION
+    ]
+
+    y_out: uint256[2] = staticcall math.get_y(A, gamma, xp, D, j)
+    assert y_out[0] < xp[j], "unsafe value for y"
+    dy: uint256 = xp[j] - y_out[0] - 1
+    xp[j] = y_out[0]
+    if j > 0:
+        dy = dy * PRECISION // price_scale
+    dy //= precisions[j]
+
+    return dy, xp
+
+@internal
+@view
+def _prep_calc(swap: address) -> (
+    uint256[N_COINS],
+    uint256,
+    uint256,
+    uint256,
+    uint256,
+    uint256,
+    uint256[N_COINS]
+):
+
+    precisions: uint256[N_COINS] = staticcall Curve(swap).precisions()
+    token_supply: uint256 = staticcall Curve(swap).totalSupply()
+    xp: uint256[N_COINS] = empty(uint256[N_COINS])
+    for k: uint256 in range(N_COINS):
+        xp[k] = staticcall Curve(swap).balances(k)
+
+    price_scale: uint256 = staticcall Curve(swap).price_scale()
+
+    A: uint256 = staticcall Curve(swap).A()
+    gamma: uint256 = staticcall Curve(swap).gamma()
+    D: uint256 = self._calc_D_ramp(
+        A, gamma, xp, precisions, price_scale, swap
+    )
+
+    return xp, D, token_supply, price_scale, A, gamma, precisions
+
+@internal
+@view
+def _calc_D_ramp(
+    A: uint256,
+    gamma: uint256,
+    xp: uint256[N_COINS],
+    precisions: uint256[N_COINS],
+    price_scale: uint256,
+    swap: address
+) -> uint256:
+
+    math: Math = staticcall Curve(swap).MATH()
+    D: uint256 = staticcall Curve(swap).D()
+    if staticcall Curve(swap).future_A_gamma_time() > staticcall Curve(swap).last_timestamp():
+        _xp: uint256[N_COINS] = xp
+        _xp[0] *= precisions[0]
+        _xp[1] = _xp[1] * price_scale * precisions[1] // PRECISION
+        D = staticcall math.newton_D(A, gamma, _xp, 0)
+
+    return D
+```
+
+</TabItem>
+<TabItem value="Twocrypto.vy" label="Twocrypto.vy">
+
+```vyper
+@external
+@view
+def fee_calc(xp: uint256[N_COINS]) -> uint256:  # <----- For by view contract.
+    """
+    @notice Returns the fee charged by the pool at current state.
+    @param xp The current balances of the pool multiplied by coin precisions.
+    @return uint256 Fee value.
+    """
+    return self._fee(xp)
+
+@internal
+@view
+def _fee(xp: uint256[N_COINS]) -> uint256:
+
+    if self.POLICY != empty(Policy):
+        fee: uint256 = staticcall self.POLICY.get_fee(xp)
+        if fee != 0:
+            # if policy returns 0 we fallback to pool's internal logic
+            return min(MAX_FEE, max(MIN_FEE, fee))
+
+    # unpack mid_fee, out_fee, fee_gamma
+    fee_params: uint256[3] = self._unpack_3(self.packed_fee_params)
+
+    # warm up variable with sum of balances
+    B: uint256 = xp[0] + xp[1]
+
+    # balance indicator that goes from 10**18 (perfect pool balance) to 0 (very imbalanced, 100:1 and worse)
+    # N^N * (xp[0] * xp[1]) / (xp[0] + xp[1])**2
+    B = PRECISION * N_COINS**N_COINS * xp[0] // B * xp[1] // B
+
+    # regulate slope using fee_gamma
+    # fee_gamma * balance_term / (fee_gamma * balance_term + 1 - balance_term)
+    B = fee_params[2] * B // (unsafe_div(fee_params[2] * B, 10**18)  + 10**18 - B)
+
+    # mid_fee * B + out_fee * (1 - B)
+    fee: uint256 = unsafe_div(fee_params[0] * B + fee_params[1] * (10**18 - B), 10**18)
+    return min(MAX_FEE, max(MIN_FEE, fee))
+```
+
+</TabItem>
+</Tabs>
+
+</SourceCode>
+
+<Example>
+
+```shell
+>>> TwocryptoView.calc_fee_get_dy(0, 1, 1000000000000000000, pool)
+```
+
+</Example>
 
 ::::
 
-### `calc_fee_token_amount`
-::::description[`Views.calc_fee_token_amount(amounts: uint256[N_COINS], deposit: bool, swap: address) -> uint256: view`]
+---
 
+## Liquidity Methods
 
-Function to calculate the fee for `calc_token_amount`.
+### `calc_token_amount`
+::::description[`TwocryptoView.calc_token_amount(amounts: uint256[2], deposit: bool, swap: address, donation: bool = False) -> uint256: view`]
 
-| Input     | Type                | Description                                                          |
-|-----------|---------------------|----------------------------------------------------------------------|
-| `amounts` | `uint256[N_COINS]`  | Array of amounts of each coin being deposited or withdrawn.          |
-| `deposit` | `bool`              | Indicates the action: `True` for deposit, `False` for withdrawal.   |
-| `swap`    | `address`           | Address of the pool contract involved in the transaction.            |
+Function to calculate the LP tokens minted for a deposit, or the LP tokens burned for a withdrawal of `amounts`, including fees.
 
-Returns: Approximate fee (`uint256`).
+- **Deposit** (`deposit = True`): the fee is subtracted from the minted amount. If `donation` is `True`, the quote is for a [donation](../pools/twocrypto.md#donations), where only the noise fee is charged. The returned amount is then added to the pool's donation shares instead of being minted to the caller.
+- **Withdrawal** (`deposit = False`): the fee is added to the amount of LP tokens burned.
+- **Empty pool**: for the first deposit, the quote is the initial supply minus the `10**4` LP tokens (`MINIMUM_LIQUIDITY`) locked in the pool, and `0` if it would not exceed that amount. Donations return `0`, since the pool rejects them until it holds liquidity.
+
+| Input      | Type         | Description |
+| ---------- | ------------ | ----------- |
+| `amounts`  | `uint256[2]` | Amounts of each coin to deposit or withdraw. |
+| `deposit`  | `bool`       | `True` for a deposit, `False` for a withdrawal. |
+| `swap`     | `address`    | Pool address. |
+| `donation` | `bool`       | Whether the deposit is a donation. Defaults to `False`. |
+
+Returns: amount of LP tokens minted or burned (`uint256`).
 
 <SourceCode>
+
+<Tabs>
+<TabItem value="TwocryptoView.vy" label="TwocryptoView.vy">
+
 ```vyper
+MINIMUM_LIQUIDITY: constant(uint256) = 10**4
+
 @view
 @external
-def calc_fee_token_amount(
-    amounts: uint256[N_COINS], deposit: bool, swap: address
+def calc_token_amount(
+    amounts: uint256[N_COINS], deposit: bool, swap: address, donation: bool = False
 ) -> uint256:
 
     d_token: uint256 = 0
     amountsp: uint256[N_COINS] = empty(uint256[N_COINS])
     xp: uint256[N_COINS] = empty(uint256[N_COINS])
-    d_token, amountsp, xp = self._calc_dtoken_nofee(amounts, deposit, swap)
 
-    return Curve(swap).calc_token_fee(amountsp, xp) * d_token / 10**10 + 1
+    d_token, amountsp, xp = self._calc_dtoken_nofee(amounts, deposit, swap)
+    if deposit and staticcall Curve(swap).D() == 0:
+        # Donation adds are rejected by the pool until regular liquidity exists.
+        if donation:
+            return 0
+        if d_token <= MINIMUM_LIQUIDITY:
+            return 0
+        return d_token - MINIMUM_LIQUIDITY
+    fee: uint256 = staticcall Curve(swap).calc_token_fee(amounts, xp, donation, deposit)
+    if deposit:
+        d_token -= fee * d_token // FEE_PRECISION + 1
+    else:
+        d_token += fee * d_token // FEE_PRECISION + 1
+
+    return d_token
 
 @internal
 @view
@@ -1654,7 +637,7 @@ def _calc_dtoken_nofee(
     amounts: uint256[N_COINS], deposit: bool, swap: address
 ) -> (uint256, uint256[N_COINS], uint256[N_COINS]):
 
-    math: Math = Curve(swap).MATH()
+    math: Math = staticcall Curve(swap).MATH()
 
     xp: uint256[N_COINS] = empty(uint256[N_COINS])
     precisions: uint256[N_COINS] = empty(uint256[N_COINS])
@@ -1668,172 +651,810 @@ def _calc_dtoken_nofee(
 
     amountsp: uint256[N_COINS] = amounts
     if deposit:
-        for k in range(N_COINS):
+        for k: uint256 in range(N_COINS):
             xp[k] += amounts[k]
     else:
-        for k in range(N_COINS):
+        for k: uint256 in range(N_COINS):
             xp[k] -= amounts[k]
 
     xp = [
         xp[0] * precisions[0],
-        xp[1] * price_scale * precisions[1] / PRECISION
+        xp[1] * price_scale * precisions[1] // PRECISION
     ]
     amountsp = [
         amountsp[0]* precisions[0],
-        amountsp[1] * price_scale * precisions[1] / PRECISION
+        amountsp[1] * price_scale * precisions[1] // PRECISION
     ]
 
-    D: uint256 = math.newton_D(A, gamma, xp, 0)
-    d_token: uint256 = token_supply * D / D0
-
-    if deposit:
-        d_token -= token_supply
+    D: uint256 = staticcall math.newton_D(A, gamma, xp, 0)
+    d_token: uint256 = 0
+    if D0 == 0:
+        assert deposit
+        d_token = self._xcp(D, price_scale)
     else:
-        d_token = token_supply - d_token
+        d_token = token_supply * D // D0
+
+        if deposit:
+            d_token -= token_supply
+        else:
+            d_token = token_supply - d_token
 
     return d_token, amountsp, xp
+
+@internal
+@view
+def _prep_calc(swap: address) -> (
+    uint256[N_COINS],
+    uint256,
+    uint256,
+    uint256,
+    uint256,
+    uint256,
+    uint256[N_COINS]
+):
+
+    precisions: uint256[N_COINS] = staticcall Curve(swap).precisions()
+    token_supply: uint256 = staticcall Curve(swap).totalSupply()
+    xp: uint256[N_COINS] = empty(uint256[N_COINS])
+    for k: uint256 in range(N_COINS):
+        xp[k] = staticcall Curve(swap).balances(k)
+
+    price_scale: uint256 = staticcall Curve(swap).price_scale()
+
+    A: uint256 = staticcall Curve(swap).A()
+    gamma: uint256 = staticcall Curve(swap).gamma()
+    D: uint256 = self._calc_D_ramp(
+        A, gamma, xp, precisions, price_scale, swap
+    )
+
+    return xp, D, token_supply, price_scale, A, gamma, precisions
+
+@internal
+@view
+def _calc_D_ramp(
+    A: uint256,
+    gamma: uint256,
+    xp: uint256[N_COINS],
+    precisions: uint256[N_COINS],
+    price_scale: uint256,
+    swap: address
+) -> uint256:
+
+    math: Math = staticcall Curve(swap).MATH()
+    D: uint256 = staticcall Curve(swap).D()
+    if staticcall Curve(swap).future_A_gamma_time() > staticcall Curve(swap).last_timestamp():
+        _xp: uint256[N_COINS] = xp
+        _xp[0] *= precisions[0]
+        _xp[1] = _xp[1] * price_scale * precisions[1] // PRECISION
+        D = staticcall math.newton_D(A, gamma, _xp, 0)
+
+    return D
+
+@internal
+@pure
+def _xcp(D: uint256, price_scale: uint256) -> uint256:
+    return D * PRECISION // N_COINS // isqrt(PRECISION * price_scale)
 ```
+
+</TabItem>
+<TabItem value="Twocrypto.vy" label="Twocrypto.vy">
+
 ```vyper
 @external
 @view
 def calc_token_fee(
-    amounts: uint256[N_COINS], xp: uint256[N_COINS]
+    amounts: uint256[N_COINS], xp: uint256[N_COINS], donation: bool = False, deposit: bool = False
 ) -> uint256:
     """
     @notice Returns the fee charged on the given amounts for add_liquidity.
-    @param amounts The amounts of coins being added to the pool.
+    @param amounts The amounts of coins being added to the pool (unscaled).
     @param xp The current balances of the pool multiplied by coin precisions.
+    @param donation Whether the liquidity is a donation, if True only NOISE_FEE is charged.
+    @param deposit Whether the liquidity is a deposit.
     @return uint256 Fee charged.
     """
-    return self._calc_token_fee(amounts, xp)
+    # last True is for from_view
+    return self._calc_token_fee(amounts, xp, donation, deposit, True)
 
-@view
 @internal
-def _calc_token_fee(amounts: uint256[N_COINS], xp: uint256[N_COINS]) -> uint256:
+@view
+def _calc_token_fee(amounts: uint256[N_COINS],
+                    xp: uint256[N_COINS],
+                    donation: bool = False,
+                    deposit: bool = False,
+                    from_view: bool = False) -> uint256:
+
+    if donation:
+        # Donation fees are 0, but NOISE_FEE is required for numerical stability
+        return NOISE_FEE
+
+    surplus_amounts: uint256[N_COINS] = amounts
+    if from_view and deposit:
+        # When quoting deposits from the view path, liquidity has not yet been
+        # added to balances in storage.
+        surplus_amounts = [0, 0]
+
+    # the ratio of the balances before the liquidity operation
+    # balances[0] / balances[1] (adjusted for fixed precisions)
+    balances_ratio: uint256 = (self.balances[0] - surplus_amounts[0]) * PRECISIONS[0] * PRECISION // ((self.balances[1] - surplus_amounts[1]) * PRECISIONS[1])
+    # We calculate the fee based on the impact on the spot balances.
+    # For this reason here (AND ONLY HERE) we use the balances ratio and not
+    # the price_scale in self._xp().
+    amounts = self._xp(amounts, balances_ratio)
+
     # fee = sum(amounts_i - avg(amounts)) * fee' / sum(amounts)
+    # fee' = _fee(xp) * N_COINS / (4 * (N_COINS - 1)) = _fee(xp)/2 (for N_COINS=2)
     fee: uint256 = unsafe_div(
         unsafe_mul(self._fee(xp), N_COINS),
         unsafe_mul(4, unsafe_sub(N_COINS, 1))
     )
 
     S: uint256 = 0
-    for _x in amounts:
+    for _x: uint256 in amounts:
         S += _x
 
     avg: uint256 = unsafe_div(S, N_COINS)
     Sdiff: uint256 = 0
 
-    for _x in amounts:
+    for _x: uint256 in amounts:
         if _x > avg:
             Sdiff += unsafe_sub(_x, avg)
         else:
             Sdiff += unsafe_sub(avg, _x)
 
-    return fee * Sdiff / S + NOISE_FEE
-```
-```vyper
-@external
+    lp_spam_penalty_fee: uint256 = 0
+    if deposit:
+        # Penalty fee for spamming add_liquidity into the pool
+        current_expiry: uint256 = self.donation_protection_expiry_ts
+        if current_expiry > block.timestamp:
+            # The penalty is proportional to the remaining protection time and the current pool fee.
+            protection_factor: uint256 = min(
+                unsafe_div(unsafe_sub(current_expiry, block.timestamp) * PRECISION, self.donation_protection_period),
+                PRECISION
+                )
+            # Penalty is also proportional to donation shares amount relative to max donations ratio.
+            lp_spam_penalty_fee = min(
+                fee, # it can't be larger than fee
+                unsafe_div(
+                    protection_factor * fee * self.donation_shares // self.totalSupply,
+                    self.donation_shares_max_ratio # unsafe div because ratio > 0
+                    )
+            )
+    return fee * Sdiff // S + NOISE_FEE + lp_spam_penalty_fee
+
+@internal
 @view
-def newton_D(ANN: uint256, gamma: uint256, x_unsorted: uint256[N_COINS], K0_prev: uint256 = 0) -> uint256:
-    """
-    Finding the invariant using Newton method.
-    ANN is higher by the factor A_MULTIPLIER
-    ANN is already A * N**N
-    """
+def _fee(xp: uint256[N_COINS]) -> uint256:
 
-    # Safety checks
-    assert ANN > MIN_A - 1 and ANN < MAX_A + 1  # dev: unsafe values A
-    assert gamma > MIN_GAMMA - 1 and gamma < MAX_GAMMA + 1  # dev: unsafe values gamma
+    if self.POLICY != empty(Policy):
+        fee: uint256 = staticcall self.POLICY.get_fee(xp)
+        if fee != 0:
+            # if policy returns 0 we fallback to pool's internal logic
+            return min(MAX_FEE, max(MIN_FEE, fee))
 
-    # Initial value of invariant D is that for constant-product invariant
-    x: uint256[N_COINS] = x_unsorted
-    if x[0] < x[1]:
-        x = [x_unsorted[1], x_unsorted[0]]
+    # unpack mid_fee, out_fee, fee_gamma
+    fee_params: uint256[3] = self._unpack_3(self.packed_fee_params)
 
-    assert x[0] > 10**9 - 1 and x[0] < 10**15 * 10**18 + 1  # dev: unsafe values x[0]
-    assert unsafe_div(x[1] * 10**18, x[0]) > 10**14 - 1  # dev: unsafe values x[i] (input)
+    # warm up variable with sum of balances
+    B: uint256 = xp[0] + xp[1]
 
-    S: uint256 = unsafe_add(x[0], x[1])  # can unsafe add here because we checked x[0] bounds
+    # balance indicator that goes from 10**18 (perfect pool balance) to 0 (very imbalanced, 100:1 and worse)
+    # N^N * (xp[0] * xp[1]) / (xp[0] + xp[1])**2
+    B = PRECISION * N_COINS**N_COINS * xp[0] // B * xp[1] // B
 
-    D: uint256 = 0
-    if K0_prev == 0:
-        D = N_COINS * isqrt(unsafe_mul(x[0], x[1]))
-    else:
-        # D = isqrt(x[0] * x[1] * 4 / K0_prev * 10**18)
-        D = isqrt(unsafe_mul(unsafe_div(unsafe_mul(unsafe_mul(4, x[0]), x[1]), K0_prev), 10**18))
-        if S < D:
-            D = S
+    # regulate slope using fee_gamma
+    # fee_gamma * balance_term / (fee_gamma * balance_term + 1 - balance_term)
+    B = fee_params[2] * B // (unsafe_div(fee_params[2] * B, 10**18)  + 10**18 - B)
 
-    __g1k0: uint256 = gamma + 10**18
-    diff: uint256 = 0
-
-    for i in range(255):
-        D_prev: uint256 = D
-        assert D > 0
-        # Unsafe division by D and D_prev is now safe
-
-        # K0: uint256 = 10**18
-        # for _x in x:
-        #     K0 = K0 * _x * N_COINS / D
-        # collapsed for 2 coins
-        K0: uint256 = unsafe_div(unsafe_div((10**18 * N_COINS**2) * x[0], D) * x[1], D)
-
-        _g1k0: uint256 = __g1k0
-        if _g1k0 > K0:
-            _g1k0 = unsafe_add(unsafe_sub(_g1k0, K0), 1)  # > 0
-        else:
-            _g1k0 = unsafe_add(unsafe_sub(K0, _g1k0), 1)  # > 0
-
-        # D / (A * N**N) * _g1k0**2 / gamma**2
-        mul1: uint256 = unsafe_div(unsafe_div(unsafe_div(10**18 * D, gamma) * _g1k0, gamma) * _g1k0 * A_MULTIPLIER, ANN)
-
-        # 2*N*K0 / _g1k0
-        mul2: uint256 = unsafe_div(((2 * 10**18) * N_COINS) * K0, _g1k0)
-
-        # calculate neg_fprime. here K0 > 0 is being validated (safediv).
-        neg_fprime: uint256 = (S + unsafe_div(S * mul2, 10**18)) + mul1 * N_COINS / K0 - unsafe_div(mul2 * D, 10**18)
-
-        # D -= f / fprime; neg_fprime safediv being validated
-        D_plus: uint256 = D * (neg_fprime + S) / neg_fprime
-        D_minus: uint256 = unsafe_div(D * D,  neg_fprime)
-        if 10**18 > K0:
-            D_minus += unsafe_div(unsafe_div(D * unsafe_div(mul1, neg_fprime), 10**18) * unsafe_sub(10**18, K0), K0)
-        else:
-            D_minus -= unsafe_div(unsafe_div(D * unsafe_div(mul1, neg_fprime), 10**18) * unsafe_sub(K0, 10**18), K0)
-
-        if D_plus > D_minus:
-            D = unsafe_sub(D_plus, D_minus)
-        else:
-            D = unsafe_div(unsafe_sub(D_minus, D_plus), 2)
-
-        if D > D_prev:
-            diff = unsafe_sub(D, D_prev)
-        else:
-            diff = unsafe_sub(D_prev, D)
-
-        if diff * 10**14 < max(10**16, D):  # Could reduce precision for gas efficiency here
-
-            for _x in x:
-                frac: uint256 = _x * 10**18 / D
-                assert (frac >= 10**16 - 1) and (frac < 10**20 + 1)  # dev: unsafe values x[i]
-            return D
-
-    raise "Did not converge"
+    # mid_fee * B + out_fee * (1 - B)
+    fee: uint256 = unsafe_div(fee_params[0] * B + fee_params[1] * (10**18 - B), 10**18)
+    return min(MAX_FEE, max(MIN_FEE, fee))
 ```
+
+</TabItem>
+</Tabs>
+
 </SourceCode>
 
 <Example>
 
-
 ```shell
->>> Views.calc_fee_token_amount([100, 100], True, pool)     # depositing 100 of each coin into "pool"
-returns fee
->>> Views.calc_fee_token_amount([100, 100], False, pool)    # withdrawing 100 of each coin from "pool"
-returns fee
+>>> TwocryptoView.calc_token_amount([1000000000000000000, 1000000000000000000], True, pool)
+>>> TwocryptoView.calc_token_amount([1000000000000000000, 0], True, pool, True)
+>>> TwocryptoView.calc_token_amount([1000000000000000000, 1000000000000000000], False, pool)
 ```
-
 
 </Example>
 
+::::
+
+### `calc_fee_token_amount`
+::::description[`TwocryptoView.calc_fee_token_amount(amounts: uint256[2], deposit: bool, swap: address, donation: bool = False) -> uint256: view`]
+
+Function to calculate the fee, in LP tokens, charged for depositing or withdrawing `amounts`. This is the amount subtracted from or added to the result of [`calc_token_amount`](#calc_token_amount). Returns `0` for the first deposit into an empty pool.
+
+| Input      | Type         | Description |
+| ---------- | ------------ | ----------- |
+| `amounts`  | `uint256[2]` | Amounts of each coin to deposit or withdraw. |
+| `deposit`  | `bool`       | `True` for a deposit, `False` for a withdrawal. |
+| `swap`     | `address`    | Pool address. |
+| `donation` | `bool`       | Whether the deposit is a donation. Defaults to `False`. |
+
+Returns: fee in LP tokens (`uint256`).
+
+<SourceCode>
+
+<Tabs>
+<TabItem value="TwocryptoView.vy" label="TwocryptoView.vy">
+
+```vyper
+@view
+@external
+def calc_fee_token_amount(
+    amounts: uint256[N_COINS], deposit: bool, swap: address, donation: bool = False
+) -> uint256:
+
+    d_token: uint256 = 0
+    amountsp: uint256[N_COINS] = empty(uint256[N_COINS])
+    xp: uint256[N_COINS] = empty(uint256[N_COINS])
+    d_token, amountsp, xp = self._calc_dtoken_nofee(amounts, deposit, swap)
+    if deposit and staticcall Curve(swap).D() == 0:
+        return 0
+
+    return (staticcall Curve(swap).calc_token_fee(amounts, xp, donation, deposit)) * d_token // FEE_PRECISION + 1
+
+@internal
+@view
+def _calc_dtoken_nofee(
+    amounts: uint256[N_COINS], deposit: bool, swap: address
+) -> (uint256, uint256[N_COINS], uint256[N_COINS]):
+
+    math: Math = staticcall Curve(swap).MATH()
+
+    xp: uint256[N_COINS] = empty(uint256[N_COINS])
+    precisions: uint256[N_COINS] = empty(uint256[N_COINS])
+    price_scale: uint256 = 0
+    D0: uint256 = 0
+    token_supply: uint256 = 0
+    A: uint256 = 0
+    gamma: uint256 = 0
+
+    xp, D0, token_supply, price_scale, A, gamma, precisions = self._prep_calc(swap)
+
+    amountsp: uint256[N_COINS] = amounts
+    if deposit:
+        for k: uint256 in range(N_COINS):
+            xp[k] += amounts[k]
+    else:
+        for k: uint256 in range(N_COINS):
+            xp[k] -= amounts[k]
+
+    xp = [
+        xp[0] * precisions[0],
+        xp[1] * price_scale * precisions[1] // PRECISION
+    ]
+    amountsp = [
+        amountsp[0]* precisions[0],
+        amountsp[1] * price_scale * precisions[1] // PRECISION
+    ]
+
+    D: uint256 = staticcall math.newton_D(A, gamma, xp, 0)
+    d_token: uint256 = 0
+    if D0 == 0:
+        assert deposit
+        d_token = self._xcp(D, price_scale)
+    else:
+        d_token = token_supply * D // D0
+
+        if deposit:
+            d_token -= token_supply
+        else:
+            d_token = token_supply - d_token
+
+    return d_token, amountsp, xp
+
+@internal
+@view
+def _prep_calc(swap: address) -> (
+    uint256[N_COINS],
+    uint256,
+    uint256,
+    uint256,
+    uint256,
+    uint256,
+    uint256[N_COINS]
+):
+
+    precisions: uint256[N_COINS] = staticcall Curve(swap).precisions()
+    token_supply: uint256 = staticcall Curve(swap).totalSupply()
+    xp: uint256[N_COINS] = empty(uint256[N_COINS])
+    for k: uint256 in range(N_COINS):
+        xp[k] = staticcall Curve(swap).balances(k)
+
+    price_scale: uint256 = staticcall Curve(swap).price_scale()
+
+    A: uint256 = staticcall Curve(swap).A()
+    gamma: uint256 = staticcall Curve(swap).gamma()
+    D: uint256 = self._calc_D_ramp(
+        A, gamma, xp, precisions, price_scale, swap
+    )
+
+    return xp, D, token_supply, price_scale, A, gamma, precisions
+
+@internal
+@view
+def _calc_D_ramp(
+    A: uint256,
+    gamma: uint256,
+    xp: uint256[N_COINS],
+    precisions: uint256[N_COINS],
+    price_scale: uint256,
+    swap: address
+) -> uint256:
+
+    math: Math = staticcall Curve(swap).MATH()
+    D: uint256 = staticcall Curve(swap).D()
+    if staticcall Curve(swap).future_A_gamma_time() > staticcall Curve(swap).last_timestamp():
+        _xp: uint256[N_COINS] = xp
+        _xp[0] *= precisions[0]
+        _xp[1] = _xp[1] * price_scale * precisions[1] // PRECISION
+        D = staticcall math.newton_D(A, gamma, _xp, 0)
+
+    return D
+
+@internal
+@pure
+def _xcp(D: uint256, price_scale: uint256) -> uint256:
+    return D * PRECISION // N_COINS // isqrt(PRECISION * price_scale)
+```
+
+</TabItem>
+<TabItem value="Twocrypto.vy" label="Twocrypto.vy">
+
+```vyper
+@external
+@view
+def calc_token_fee(
+    amounts: uint256[N_COINS], xp: uint256[N_COINS], donation: bool = False, deposit: bool = False
+) -> uint256:
+    """
+    @notice Returns the fee charged on the given amounts for add_liquidity.
+    @param amounts The amounts of coins being added to the pool (unscaled).
+    @param xp The current balances of the pool multiplied by coin precisions.
+    @param donation Whether the liquidity is a donation, if True only NOISE_FEE is charged.
+    @param deposit Whether the liquidity is a deposit.
+    @return uint256 Fee charged.
+    """
+    # last True is for from_view
+    return self._calc_token_fee(amounts, xp, donation, deposit, True)
+
+@internal
+@view
+def _calc_token_fee(amounts: uint256[N_COINS],
+                    xp: uint256[N_COINS],
+                    donation: bool = False,
+                    deposit: bool = False,
+                    from_view: bool = False) -> uint256:
+
+    if donation:
+        # Donation fees are 0, but NOISE_FEE is required for numerical stability
+        return NOISE_FEE
+
+    surplus_amounts: uint256[N_COINS] = amounts
+    if from_view and deposit:
+        # When quoting deposits from the view path, liquidity has not yet been
+        # added to balances in storage.
+        surplus_amounts = [0, 0]
+
+    # the ratio of the balances before the liquidity operation
+    # balances[0] / balances[1] (adjusted for fixed precisions)
+    balances_ratio: uint256 = (self.balances[0] - surplus_amounts[0]) * PRECISIONS[0] * PRECISION // ((self.balances[1] - surplus_amounts[1]) * PRECISIONS[1])
+    # We calculate the fee based on the impact on the spot balances.
+    # For this reason here (AND ONLY HERE) we use the balances ratio and not
+    # the price_scale in self._xp().
+    amounts = self._xp(amounts, balances_ratio)
+
+    # fee = sum(amounts_i - avg(amounts)) * fee' / sum(amounts)
+    # fee' = _fee(xp) * N_COINS / (4 * (N_COINS - 1)) = _fee(xp)/2 (for N_COINS=2)
+    fee: uint256 = unsafe_div(
+        unsafe_mul(self._fee(xp), N_COINS),
+        unsafe_mul(4, unsafe_sub(N_COINS, 1))
+    )
+
+    S: uint256 = 0
+    for _x: uint256 in amounts:
+        S += _x
+
+    avg: uint256 = unsafe_div(S, N_COINS)
+    Sdiff: uint256 = 0
+
+    for _x: uint256 in amounts:
+        if _x > avg:
+            Sdiff += unsafe_sub(_x, avg)
+        else:
+            Sdiff += unsafe_sub(avg, _x)
+
+    lp_spam_penalty_fee: uint256 = 0
+    if deposit:
+        # Penalty fee for spamming add_liquidity into the pool
+        current_expiry: uint256 = self.donation_protection_expiry_ts
+        if current_expiry > block.timestamp:
+            # The penalty is proportional to the remaining protection time and the current pool fee.
+            protection_factor: uint256 = min(
+                unsafe_div(unsafe_sub(current_expiry, block.timestamp) * PRECISION, self.donation_protection_period),
+                PRECISION
+                )
+            # Penalty is also proportional to donation shares amount relative to max donations ratio.
+            lp_spam_penalty_fee = min(
+                fee, # it can't be larger than fee
+                unsafe_div(
+                    protection_factor * fee * self.donation_shares // self.totalSupply,
+                    self.donation_shares_max_ratio # unsafe div because ratio > 0
+                    )
+            )
+    return fee * Sdiff // S + NOISE_FEE + lp_spam_penalty_fee
+
+@internal
+@view
+def _fee(xp: uint256[N_COINS]) -> uint256:
+
+    if self.POLICY != empty(Policy):
+        fee: uint256 = staticcall self.POLICY.get_fee(xp)
+        if fee != 0:
+            # if policy returns 0 we fallback to pool's internal logic
+            return min(MAX_FEE, max(MIN_FEE, fee))
+
+    # unpack mid_fee, out_fee, fee_gamma
+    fee_params: uint256[3] = self._unpack_3(self.packed_fee_params)
+
+    # warm up variable with sum of balances
+    B: uint256 = xp[0] + xp[1]
+
+    # balance indicator that goes from 10**18 (perfect pool balance) to 0 (very imbalanced, 100:1 and worse)
+    # N^N * (xp[0] * xp[1]) / (xp[0] + xp[1])**2
+    B = PRECISION * N_COINS**N_COINS * xp[0] // B * xp[1] // B
+
+    # regulate slope using fee_gamma
+    # fee_gamma * balance_term / (fee_gamma * balance_term + 1 - balance_term)
+    B = fee_params[2] * B // (unsafe_div(fee_params[2] * B, 10**18)  + 10**18 - B)
+
+    # mid_fee * B + out_fee * (1 - B)
+    fee: uint256 = unsafe_div(fee_params[0] * B + fee_params[1] * (10**18 - B), 10**18)
+    return min(MAX_FEE, max(MIN_FEE, fee))
+```
+
+</TabItem>
+</Tabs>
+
+</SourceCode>
+
+<Example>
+
+```shell
+>>> TwocryptoView.calc_fee_token_amount([1000000000000000000, 0], True, pool)
+```
+
+</Example>
+
+::::
+
+### `calc_withdraw_one_coin`
+::::description[`TwocryptoView.calc_withdraw_one_coin(token_amount: uint256, i: uint256, swap: address) -> uint256: view`]
+
+Function to calculate the amount of coin `i` received for burning `token_amount` LP tokens in a single-coin withdrawal, including fees. The call is forwarded to the pool's own [`calc_withdraw_one_coin`](../pools/twocrypto.md#calc_withdraw_one_coin).
+
+| Input          | Type      | Description |
+| -------------- | --------- | ----------- |
+| `token_amount` | `uint256` | Amount of LP tokens to burn. |
+| `i`            | `uint256` | Index of the coin to withdraw. |
+| `swap`         | `address` | Pool address. |
+
+Returns: amount of coin `i` received (`uint256`).
+
+<SourceCode>
+
+<Tabs>
+<TabItem value="TwocryptoView.vy" label="TwocryptoView.vy">
+
+```vyper
+@view
+@external
+def calc_withdraw_one_coin(
+    token_amount: uint256, i: uint256, swap: address
+) -> uint256:
+    return staticcall Curve(swap).calc_withdraw_one_coin(token_amount, i)
+```
+
+</TabItem>
+<TabItem value="Twocrypto.vy" label="Twocrypto.vy">
+
+```vyper
+@view
+@external
+def calc_withdraw_one_coin(lp_token_amount: uint256, i: uint256) -> uint256:
+    """
+    @notice Calculate how much of coin[i] will be received when withdrawing liquidity in a single coin.
+    @dev This function uses the logic from _calc_withdraw_fixed_out by setting amount_i to 0.
+        This forces the withdrawal to be entirely in the other coin.
+    @param lp_token_amount LP Token amount to burn.
+    @param i index of the token to be withdrawn
+    @return uint256 Amount of coin[i] tokens received for burning token_amount LP tokens.
+    """
+    return self._calc_withdraw_fixed_out(
+        self._A_gamma(),
+        lp_token_amount,
+        1 - i, # Here we flip i because we want to constrain the other coin to be zero.
+        0, # We set the amount of coin[1 - i] to be withdrawn to 0.
+    )[0]
+
+@internal
+@view
+def _calc_withdraw_fixed_out(
+    A_gamma: uint256[2],
+    lp_token_amount: uint256,
+    i: uint256,
+    amount_i: uint256,
+) -> (uint256, uint256, uint256[N_COINS], uint256):
+    """
+    Withdraws specified number of LP tokens while amount of coin `i` is also specified
+    """
+
+    token_supply: uint256 = self.totalSupply
+    assert lp_token_amount <= token_supply, "!amount"
+
+    # Since N_COINS = 2, we don't need to check if i < N_COINS
+    # because j = 1 - i will underflow for any i > 1
+    j: uint256 = 1 - i
+
+    balances: uint256[N_COINS] = self.balances
+
+    # -------------------------- Calculate D0 and xp -------------------------
+
+    price_scale: uint256 = self.cached_price_scale
+    xp: uint256[N_COINS] = self._xp(balances, price_scale)
+    D: uint256 = self._get_D(A_gamma, xp)
+
+    # We adjust D not to take into account any donated amount. Donations
+    # should never be withdrawable by the LPs.
+
+    # ------------------------------ Amounts calc ----------------------------
+    dD: uint256 = unsafe_div(lp_token_amount * D, token_supply)
+    xp_new: uint256[N_COINS] = xp
+
+    price_scales: uint256[N_COINS] = [PRECISION * PRECISIONS[0], price_scale * PRECISIONS[1]]
+
+    # amountsp (amounts * p) is the dx and dy amounts that the user will receive
+    # after the withdrawal scaled for the price scale (p).
+    amountsp: uint256[N_COINS] = empty(uint256[N_COINS])
+    # This withdrawal method fixes the amount of token i to be withdrawn,
+    # this is why here we don't compute amountsp[i] but we give it as a
+    # constraint (after appropriate scaling).
+    amountsp[i] = unsafe_div(amount_i * price_scales[i] + PRECISION - 1, PRECISION)
+    xp_new[i] -= amountsp[i]
+
+    # We compute the position on the y axis after a withdrawal of dD with the constraint
+    # that xp_new[i] has been reduced by amountsp[i]. This is the new position on the curve
+    # after the withdrawal without applying fees.
+    y: uint256 = (staticcall MATH.get_y(A_gamma[0], A_gamma[1], xp_new, D - dD, j))[0] + 1
+    amountsp[j] = xp[j] - y
+    xp_new[j] = y
+
+    # _calc_token_fee expects unscaled amounts and without decimals
+    # adjustments.
+    amounts: uint256[N_COINS] = empty(uint256[N_COINS])
+    amounts[i] = amount_i
+    if i == 0:
+        amounts[1] = amountsp[1] * PRECISION // PRECISIONS[1] // price_scale
+    else:
+        amounts[0] = amountsp[0] // PRECISIONS[0]
+
+    assert amounts[0] + amounts[1] > 0, "!tokens"
+    # The only way to compute the fees is to simulate a withdrawal as we have done
+    # above and then rewind and apply the fees.
+    approx_fee: uint256 = self._calc_token_fee(amounts, xp_new)
+    dD -= dD * approx_fee // FEE_PRECISION + 1
+
+    # Same reasoning as before except now we're charging fees.
+    y = (staticcall MATH.get_y(A_gamma[0], A_gamma[1], xp_new, D - dD, j))[0] + 1
+    # We descale y to obtain the amount dy in balances and not scaled balances.
+    dy: uint256 = (xp[j] - y) * PRECISION // price_scales[j]
+    xp_new[j] = y
+
+    return dy, D - dD, xp_new, approx_fee
+```
+
+</TabItem>
+</Tabs>
+
+</SourceCode>
+
+<Example>
+
+```shell
+>>> TwocryptoView.calc_withdraw_one_coin(1000000000000000000, 0, pool)
+```
+
+</Example>
+
+::::
+
+---
+
+## Oracle Methods
+
+### `price_oracle`
+::::description[`TwocryptoView.price_oracle(price_oracle: uint256, price_scale: uint256, swap: address) -> uint256: view`]
+
+Function to calculate the current value of a pool's price oracle. The pool stores the oracle only when it updates it, which happens at most once per block. This function applies the moving average up to the current block: if time has passed since the pool's `last_timestamp`, the last spot price (capped to between half and twice `price_scale`) is blended into the stored oracle value with the weight `1 - e^(-dt / ma_time)`.
+
+| Input          | Type      | Description |
+| -------------- | --------- | ----------- |
+| `price_oracle` | `uint256` | Stored (cached) price oracle of the pool. |
+| `price_scale`  | `uint256` | Current price scale of the pool. |
+| `swap`         | `address` | Pool address. |
+
+The pool calls this method from its own [`price_oracle`](../pools/twocrypto.md#price_oracle), passing its internal `cached_price_oracle` and `cached_price_scale`. The stored oracle value is not public, so integrators should read the oracle from the pool instead of calling this method directly.
+
+Returns: price oracle of the second coin in terms of the first coin (`uint256`).
+
+<SourceCode>
+
+```vyper
+@external
+@view
+def price_oracle(
+    price_oracle: uint256,
+    price_scale: uint256,
+    swap: address,
+) -> uint256:
+    return self._price_oracle(
+        price_oracle,
+        price_scale,
+        swap,
+    )
+
+@internal
+@view
+def _price_oracle(
+    price_oracle: uint256,
+    price_scale: uint256,
+    swap: address,
+) -> uint256:
+    last_prices_timestamp: uint256 = staticcall Curve(swap).last_timestamp()
+    if last_prices_timestamp < block.timestamp:
+        ma_time: uint256 = self._unpack_3(staticcall Curve(swap).packed_rebalancing_params())[2]
+        alpha: uint256 = staticcall (staticcall Curve(swap).MATH()).wad_exp(
+            -convert(
+                unsafe_sub(block.timestamp, last_prices_timestamp) * 10**18 // ma_time,
+                int256,
+            )
+        )
+
+        last_prices: uint256 = staticcall Curve(swap).last_prices()
+        return (
+            min(max(last_prices, unsafe_div(price_scale, 2)), price_scale * 2) * (10**18 - alpha) +
+            price_oracle * alpha
+        ) // 10**18
+
+    return price_oracle
+
+@internal
+@pure
+def _unpack_3(_packed: uint256) -> uint256[3]:
+    """
+    @notice Unpacks a uint256 into 3 integers (values must be <= 10**18)
+    @param val The uint256 to unpack
+    @return The unpacked uint256[3]
+    """
+    return [
+        (_packed >> 128) & 18446744073709551615,
+        (_packed >> 64) & 18446744073709551615,
+        _packed & 18446744073709551615,
+    ]
+```
+
+</SourceCode>
+
+<Example>
+
+```shell
+>>> TwocryptoView.price_oracle(price_oracle, price_scale, pool)
+```
+
+</Example>
+
+::::
+
+### `lp_price`
+::::description[`TwocryptoView.lp_price(price_oracle: uint256, price_scale: uint256, swap: address) -> uint256: view`]
+
+Function to calculate the price of the pool's LP token in terms of the first coin, as `2 * virtual_price * sqrt(price_oracle)`. The virtual price is computed from the pool's current `D`, the given `price_scale` and the LP token's `totalSupply`; the oracle is extrapolated to the current block as in [`price_oracle`](#price_oracle).
+
+| Input          | Type      | Description |
+| -------------- | --------- | ----------- |
+| `price_oracle` | `uint256` | Stored (cached) price oracle of the pool. |
+| `price_scale`  | `uint256` | Current price scale of the pool. |
+| `swap`         | `address` | Pool address. |
+
+The pool calls this method from its own [`lp_price`](../pools/twocrypto.md#lp_price), passing its internal `cached_price_oracle` and `cached_price_scale`; integrators should read the LP price from the pool.
+
+Returns: LP token price (`uint256`).
+
+<SourceCode>
+
+```vyper
+@external
+@view
+def lp_price(
+    price_oracle: uint256,
+    price_scale: uint256,
+    swap: address,
+) -> uint256:
+    virtual_price: uint256 = 10**18 * self._xcp(
+        staticcall Curve(swap).D(),
+        price_scale,
+    ) // staticcall Curve(swap).totalSupply()
+    return 2 * virtual_price * isqrt(
+        self._price_oracle(
+            price_oracle,
+            price_scale,
+            swap,
+        ) * 10**18
+    ) // 10**18
+
+@internal
+@pure
+def _xcp(D: uint256, price_scale: uint256) -> uint256:
+    return D * PRECISION // N_COINS // isqrt(PRECISION * price_scale)
+
+@internal
+@view
+def _price_oracle(
+    price_oracle: uint256,
+    price_scale: uint256,
+    swap: address,
+) -> uint256:
+    last_prices_timestamp: uint256 = staticcall Curve(swap).last_timestamp()
+    if last_prices_timestamp < block.timestamp:
+        ma_time: uint256 = self._unpack_3(staticcall Curve(swap).packed_rebalancing_params())[2]
+        alpha: uint256 = staticcall (staticcall Curve(swap).MATH()).wad_exp(
+            -convert(
+                unsafe_sub(block.timestamp, last_prices_timestamp) * 10**18 // ma_time,
+                int256,
+            )
+        )
+
+        last_prices: uint256 = staticcall Curve(swap).last_prices()
+        return (
+            min(max(last_prices, unsafe_div(price_scale, 2)), price_scale * 2) * (10**18 - alpha) +
+            price_oracle * alpha
+        ) // 10**18
+
+    return price_oracle
+
+@internal
+@pure
+def _unpack_3(_packed: uint256) -> uint256[3]:
+    """
+    @notice Unpacks a uint256 into 3 integers (values must be <= 10**18)
+    @param val The uint256 to unpack
+    @return The unpacked uint256[3]
+    """
+    return [
+        (_packed >> 128) & 18446744073709551615,
+        (_packed >> 64) & 18446744073709551615,
+        _packed & 18446744073709551615,
+    ]
+```
+
+</SourceCode>
+
+<Example>
+
+```shell
+>>> TwocryptoView.lp_price(price_oracle, price_scale, pool)
+```
+
+</Example>
 
 ::::
