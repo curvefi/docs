@@ -53,9 +53,9 @@ Monetary policy contracts are integrated into the crvUSD system and are **respon
 PegKeepers are contracts that help **stabilize the peg of crvUSD**. They are allocated a specific amount of crvUSD to secure the peg.
 
   </DocCard>
-  <DocCard title="Price Aggregator" link="./price-aggregator" linkText="Learn more">
+  <DocCard title="Price Aggregator" link="./oracles/price-aggregator-v4" linkText="Learn more">
 
-The AggregatorStablePrice contract is designed to **aggregate the price of crvUSD based on multiple Curve pools**. This price is mainly used as an oracle for calculating the interest rate, providing an aggregated and exponential moving average price.
+The AggregateStablePrice contract **aggregates the price of crvUSD from multiple Curve StableSwap pools**, weighting each pool by its liquidity with a cap on any single pool's share. This price is used as an oracle for interest rates, PegKeepers and lending markets.
 
   </DocCard>
   <DocCard title="Oracles" link="./oracle" linkText="Oracles">

@@ -1,4 +1,4 @@
-# PriceAggregator
+# PriceAggregator (v3)
 
 
 The `AggregateStablePrice.vy` contract is designed to **get an aggregated price of crvUSD based on multiple stableswap pools weighted by their TVL**.

@@ -1,4 +1,4 @@
-# PriceAggregator (Old)
+# PriceAggregator (v2)
 
 
 The AggregatorStablePrice contract is designed to **aggregate the prices of crvUSD based on multiple Curve Stableswap pools**. This price is primarily used as an oracle for calculating the interest rate but also for [PegKeepers](../pegkeepers/overview.md) to determine whether to mint and deposit or withdraw and burn.

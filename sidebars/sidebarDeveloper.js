@@ -364,8 +364,9 @@ export default {
                         { type: 'doc', id: 'crvusd/oracles/overview', label: 'Overview' },
                         { type: 'doc', id: 'crvusd/oracles/crypto-from-pool-vault-w-agg', label: 'CryptoFromPoolVaultWAgg' },
                         { type: 'doc', id: 'crvusd/oracles/crypto-from-pools-rate-w-agg', label: 'CryptoFromPoolsRateWAgg' },
-                        { type: 'doc', id: 'crvusd/oracles/price-aggregator', label: 'PriceAggregator' },
-                        { type: 'doc', id: 'crvusd/oracles/price-aggregator-old', label: 'PriceAggregator (Old)' },
+                        { type: 'doc', id: 'crvusd/oracles/price-aggregator-v4', label: 'PriceAggregator (v4)' },
+                        { type: 'doc', id: 'crvusd/oracles/price-aggregator', label: 'PriceAggregator (v3)' },
+                        { type: 'doc', id: 'crvusd/oracles/price-aggregator-old', label: 'PriceAggregator (v2)' },
                     ],
                 },
                 {
