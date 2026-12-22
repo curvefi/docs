@@ -6,7 +6,7 @@ sidebar_label: Bug Bounty
 
 # Bug Bounty
 
-Curve pays up to $250,000 for original reports of smart contract bugs that put funds in live Curve contracts at risk. Send reports to **security@curve.finance**. The program does not use a bounty platform.
+Curve offers rewards for original reports of smart contract bugs that put funds in live Curve contracts at risk. Send reports privately to [security@curve.finance](mailto:security@curve.finance). The program does not use a bounty platform.
 
 If an attack is in progress, email the transaction hash first and the full report later.
 
@@ -16,7 +16,11 @@ AI is useful for finding bugs, but it does not make bounties easy money. The val
 
 :::
 
-## Rewards
+## Bug Bounty Payout
+
+The Curve Grants Council determines the final reward for each eligible report. The amounts below are guidelines. No payout is guaranteed.
+
+Severity reflects the loss a bug could cause at current balances, how long funds could be frozen and whether they can be recovered. Likelihood depends on the capital, timing and other conditions an attack requires.
 
 <div class="table-center">
 
@@ -31,8 +35,6 @@ AI is useful for finding bugs, but it does not make bounties easy money. The val
 - **High**: substantial theft, irreversible loss or permanent freeze of funds, including a broken liveness condition.
 - **Moderate**: a temporary freeze of funds, or loss of fees, yield or rewards.
 - **Low**: a small or recoverable loss.
-
-Likelihood depends on the capital, timing and outside conditions an attack needs. The amounts above are a guide: the final reward is at the discretion of the Grants Council.
 
 ## In Scope
 
@@ -57,12 +59,12 @@ Send one issue per email, with:
 1. **Target**: chain, contract address and affected function.
 2. **Cause**: the bug and the conditions it needs.
 3. **Proof**: a runnable test against the deployed contracts on a fork at a recent block, with the command to run it. Mocks, redeployed contracts and impersonated admins do not count.
-4. **Impact**: who loses funds and how much, at current balances.
+4. **Impact**: identify who could lose access to funds and estimate the amount at risk at the block you tested. Explain how you calculated it and whether the funds could be recovered.
 5. **Address**: a wallet you can sign a message from to claim the reward.
 
 ## Rules
 
-- The first complete report of a bug gets the reward. Several reports with the same root cause count as one.
+- Only the first complete report of a bug is eligible for a reward. Several reports with the same root cause count as one.
 - Reports without a working proof are closed without review.
 - Run the proof and check every claim yourself before you send it. Unverified AI or scanner output is closed without a reply, and repeat senders are blocked.
 - Test on a local fork only, never on a live network or public testnet.
