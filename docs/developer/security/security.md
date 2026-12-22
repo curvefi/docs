@@ -17,7 +17,7 @@ Audit reports are on the [Security Audits](/user/security/audits) page. Disclosu
 
 ## Bug Bounty
 
-Curve pays up to $250,000 for reports of smart contract bugs that can cause a loss or a permanent freeze of funds. Scope, rewards and reporting rules are on the [Bug Bounty](/user/security/bug-bounty) page.
+See the [Bug Bounty Program](/user/security/bug-bounty) for scope, eligibility, reporting instructions and rewards.
 
 ---
 
