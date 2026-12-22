@@ -2,66 +2,699 @@ import DocCard, { DocCardGrid } from '@site/src/components/DocCard'
 
 # Twocrypto-NG Oracles
 
+Twocrypto-NG pools contain built-in oracles that are updated by the pool itself. All prices are quoted as the price of the coin at index 1 in terms of the coin at index 0.
 
-## Price Oracle
+:::vyper[`Twocrypto.vy`]
 
-*Twocrypto-NG pools contain the following built-in oracles:*
+The source code for the `Twocrypto.vy` contract can be found on [GitHub](https://github.com/curvefi/twocrypto-ng/blob/173ff54ea2a77c067cf31132487a169ee00f896f/contracts/main/Twocrypto.vy). The contract is written in [Vyper](https://vyperlang.org/) version `0.4.3`. The oracle extrapolation is done by the [`TwocryptoView`](../utility-contracts/views.md) contract.
+
+The full pool reference, including the ABI, is on the [Twocrypto](twocrypto.md) page.
+
+:::
 
 <DocCardGrid>
   <DocCard title="price_oracle" link="#price_oracle" linkText="Jump to section">
 
-An exponential moving-average (EMA) price oracle with a periodicity determined by `ma_time`. It returns the price of the coin at index 1 with regard to the coin at index 0 in the pool.
+An exponential moving-average (EMA) price oracle with a periodicity determined by `ma_time`. It returns the price of the coin at index 1 with regard to the coin at index 0.
 
   </DocCard>
-  <DocCard title="xcp_oracle" link="#xcp_oracle" linkText="Jump to section">
+  <DocCard title="lp_price" link="#lp_price" linkText="Jump to section">
 
-An exponential moving-average (EMA) oracle value of the estimated TVL in the pool with a periodicity determined by `xcp_ma_time`.
+The price of the pool's LP token in terms of the coin at index 0, derived from the virtual price and the EMA price oracle.
 
   </DocCard>
 </DocCardGrid>
 
+:::tip
 
-:::example[Example: Price Oracle for CVG/ETH]
-
-
-The [`CVG/ETH`](https://etherscan.io/address/0x004c167d27ada24305b76d80762997fa6eb8d9b2) pool consists of `CVG &lt;&gt; wETH`.
-
-Because `wETH` is `coin[0]`, the price of `CVG` is returned with regard to `wETH`.
-
-```shell
->>> price_oracle() = 74644221911389
-0.000074644221911389       # price of CVG w.r.t wETH
-```
-
-*In order to get the reverse EMA (e.g. price of `wETH` with regard to `CVG`):*
-
-$\frac{10^{36}}{\text{price\_oracle()}} = 1.3396884e+22$
-
+To get the reverse price (the price of the coin at index 0 in terms of the coin at index 1), divide `10**36` by `price_oracle()`.
 
 :::
 
 ---
 
-*The AMM implementation uses several private variables to pack and store values, which are used for calculating the EMA oracles.*
+## Price Oracle
 
+The price oracle is an exponential moving average of the pool's spot price. Each update blends the last stored spot price into the previous oracle value, weighted by the time passed since the last update:
+
+$$\alpha = e^{-\frac{t - t_{\text{last}}}{\text{ma\_time}}}$$
+
+$$P_{\text{oracle}} = \min\left(\max\left(P_{\text{last}}, \frac{P_{\text{scale}}}{2}\right), 2 \cdot P_{\text{scale}}\right) \cdot (1 - \alpha) + P_{\text{oracle, prev}} \cdot \alpha$$
+
+| Variable | Description |
+| -------- | ----------- |
+| $t$ | Timestamp of the current block. All transactions in a block share it, so the oracle can only be updated once per block. |
+| $t_{\text{last}}$ | `last_timestamp`: when the oracle was last updated. |
+| $\text{ma\_time}$ | Raw averaging time stored in the pool: the averaging time in seconds divided by $\ln(2)$. |
+| $P_{\text{last}}$ | `last_prices`: the spot price stored after the last operation. |
+| $P_{\text{scale}}$ | `price_scale`: the price around which liquidity is concentrated. |
+| $P_{\text{oracle, prev}}$ | The previously stored oracle value. |
+| $\alpha$ | Weight of the previous oracle value. The longer since the last update, the smaller it is. |
+
+The spot price fed into the average is capped to between half and twice `price_scale`, which limits how far a single manipulated price can move the oracle.
+
+The stored oracle value is only updated when the pool's state changes. [`price_oracle`](#price_oracle) and [`lp_price`](#lp_price) apply the formula up to the current block when they are called, so they always return a current value.
+
+---
+
+## Updating Oracles
+
+The pool's internal `tweak_price` function updates the price oracle and `last_prices`, and conditionally adjusts `price_scale`. It is called after:
+
+- [`exchange`](twocrypto.md#exchange) and [`exchange_received`](twocrypto.md#exchange_received)
+- [`add_liquidity`](twocrypto.md#add_liquidity), except for the first deposit into an empty pool
+- [`remove_liquidity_one_coin`](twocrypto.md#remove_liquidity_one_coin) and [`remove_liquidity_fixed_out`](twocrypto.md#remove_liquidity_fixed_out)
+
+It is not called by [`remove_liquidity`](twocrypto.md#remove_liquidity), since balanced withdrawals do not change the price.
+
+The oracle is updated at most **once per block**, in the first of these operations in the block. `last_prices` is updated by every one of them. For a full description of `tweak_price`, including rebalancing, see the [Twocrypto](twocrypto.md#tweak_price) page.
 
 <SourceCode>
 
 ```vyper
 @internal
-@pure
-def _pack_3(x: uint256[3]) -> uint256:
+def tweak_price(
+    A_gamma: uint256[2],
+    _xp: uint256[N_COINS],
+    D: uint256,
+    vp_preop: uint256,
+) -> uint256:
     """
-    @notice Packs 3 integers with values <= 10**18 into a uint256
-    @param x The uint256[3] to pack
-    @return uint256 Integer with packed values
+    @notice Updates price_oracle, last_price and conditionally adjusts
+            price_scale. This is called whenever there is an unbalanced
+            liquidity operation: _exchange, add_liquidity, or
+            remove_liquidity_fixed_out.
+    @dev Contains main liquidity rebalancing logic, by tweaking `price_scale`.
+    @param A_gamma Array of A and gamma parameters.
+    @param _xp Array of current balances.
+    @param D New D value.
+    @param vp_preop Virtual price before the current operation.
+    @return uint256 The new price_scale.
     """
-    return (x[0] << 128) | (x[1] << 64) | x[2]
 
-@pure
+    # ---------------------------- Read storage ------------------------------
+
+    price_oracle: uint256 = self.cached_price_oracle
+    last_prices: uint256 = self.last_prices
+    price_scale: uint256 = self.cached_price_scale
+    rebalancing_params: uint256[3] = self._unpack_3(self.packed_rebalancing_params)
+    # Contains: adjustment_step_min, adjustment_step_max, ma_time. -----^
+    is_ramping: bool = self._is_ramping() # store as we bump the timestamp below
+    policy: Policy = self.POLICY
+
+
+    # ------------------ Update Price Oracle if needed -----------------------
+
+    last_timestamp: uint256 = self.last_timestamp
+    alpha: uint256 = 0
+    if last_timestamp < block.timestamp:  # 0th index is for price_oracle.
+
+        #   The moving average price oracle is calculated using the last_price
+        #      of the trade at the previous block, and the price oracle logged
+        #              before that trade. This can happen only once per block.
+
+        # ------------------ Calculate moving average params -----------------
+
+        alpha = staticcall MATH.wad_exp(
+            -convert(
+                unsafe_div(
+                    unsafe_sub(block.timestamp, last_timestamp) * 10**18,
+                    rebalancing_params[2]  # <----------------------- ma_time.
+                ),
+                int256,
+            )
+        )
+
+        # ---------------------------------------------- Update price oracles.
+
+        # ----------------- We cap state price that goes into the EMA with
+        #                                                 2 x price_scale.
+        price_oracle = unsafe_div(
+            min(max(last_prices, unsafe_div(price_scale, 2)), 2 * price_scale) * (10**18 - alpha) +
+            price_oracle * alpha,  # ^-------- Cap (both ways) spot price into EMA.
+            10**18
+        )
+
+        self.cached_price_oracle = price_oracle
+        self.last_timestamp = block.timestamp
+
+    #  `price_oracle` is used further on to calculate its vector distance from
+    # price_scale. This distance is used to calculate the amount of adjustment
+    # to be done to the price_scale.
+    # ------------------------------------------------------------------------
+
+    # Here we update the spot price, please notice that this value is unsafe
+    # and can be manipulated.
+    last_prices = unsafe_div(
+        staticcall MATH.get_p(_xp, D, A_gamma) * price_scale,
+        10**18
+    )
+    self.last_prices = last_prices
+
+    # ---------- Update profit numbers without price adjustment first --------
+
+    # `totalSupply` might change during this function call.
+    total_supply: uint256 = self.totalSupply
+
+    # ===== donation shares (time release + add_liquidity throttling) =====
+    donation_shares: uint256 = self._donation_shares()
+
+    # locked_supply contains LP shares and unreleased donations
+    locked_supply: uint256 = total_supply - donation_shares
+
+    old_virtual_price: uint256 = self.virtual_price
+    xcp: uint256 = self._xcp(D, price_scale)
+
+    virtual_price: uint256 = 10**18 * xcp // total_supply
+
+    # The operation must not decrease VP against the fresh pre-operation state.
+    # During ramps this baseline is recomputed with current A/gamma, so passive
+    # curve-shape drift between calls is not attributed to the user operation.
+    # Outside ramps, cached VP is also a valid accounting baseline and must not
+    # decrease.
+    assert (
+        virtual_price >= vp_preop and
+        (is_ramping or virtual_price >= old_virtual_price)
+    ), "virtual price decreased"
+
+    # xcp_profit follows growth of virtual price. It can go down during A/gamma
+    # ramps because the curve shape changes between operations.
+    #
+    # lp_xcp_profit is the LP-protected xcp-profit threshold, baseline included.
+    # Successful rebalances must preserve:
+    #
+    #   new_virtual_price >= lp_xcp_profit
+    #
+    # During ramping losses, current virtual_price may temporarily fall below
+    # lp_xcp_profit. That only disables rebalancing until enough profit or
+    # donation boost appears.
+    #
+    # Admin fees are booked immediately into token-denominated admin_balances
+    # and removed from AMM-owned balances. VP and xcp_profit therefore observe
+    # net-of-admin growth.
+    #
+    # `reserved_profit_fraction` keeps legacy gross-profit semantics:
+    #
+    #   gross profit before admin booking = gross_profit
+    #   reserved bucket                  = gross_profit * reserved_profit_fraction
+    #   rebalance bucket                 = gross_profit * (1 - reserved_profit_fraction)
+    #   admin tokens                     = reserved bucket * admin_fee
+    #   LP reserve                       = reserved bucket * (1 - admin_fee)
+    #
+    # Since admin tokens are already outside VP/xcp, xcp_profit sees only:
+    #
+    #   net_growth = gross_profit * (1 - reserved_profit_fraction * admin_fee)
+    #
+    # So each positive net xcp-profit delta is converted back to the LP part of
+    # the legacy gross reserve:
+    #
+    #   net_lp_reserve_fraction =
+    #       reserved_profit_fraction * (1 - admin_fee) /
+    #       (1 - reserved_profit_fraction * admin_fee)
+    #
+    # This conversion does not account admin fees in VP units. Admin fees are
+    # already token balances outside xcp_profit. It only maps the legacy gross
+    # configured reserve onto net-of-admin xcp-profit growth.
+
+    old_xcp_profit: uint256 = self.xcp_profit
+    xcp_profit: uint256 = old_xcp_profit
+    lp_xcp_profit: uint256 = self.lp_xcp_profit
+
+    if virtual_price > old_virtual_price:
+        xcp_profit += unsafe_sub(virtual_price, old_virtual_price)
+        # Recovery up to PRECISION is excluded from lp profit.
+        if xcp_profit > PRECISION:
+            d_profit: uint256 = unsafe_sub(
+                xcp_profit,
+                max(old_xcp_profit, PRECISION)
+            )
+            reserved_fraction: uint256 = self.reserved_profit_fraction
+            admin_fee: uint256 = self.admin_fee
+            lp_xcp_profit += unsafe_div(
+                d_profit * reserved_fraction * (FEE_PRECISION - admin_fee),
+                FEE_PRECISION * FEE_PRECISION - reserved_fraction * admin_fee # admin_fee is <=0.9
+            )
+    else: # virtual_price <= old_virtual_price:
+        vp_delta: uint256 = unsafe_sub(old_virtual_price, virtual_price)
+        xcp_profit -= vp_delta
+        if lp_xcp_profit > PRECISION and vp_delta <= unsafe_sub(lp_xcp_profit, PRECISION):
+            lp_xcp_profit = unsafe_sub(lp_xcp_profit, vp_delta)
+        else:
+            lp_xcp_profit = PRECISION
+
+    self.lp_xcp_profit = lp_xcp_profit # vp_threshold can't go below 1
+    self.xcp_profit = xcp_profit
+
+    # ------------ Rebalance liquidity if there's enough profits to adjust it:
+
+    # user_supply < total_supply => vp_boosted > virtual_price
+    # by not accounting for donation shares, virtual_price is boosted leading to rebalance trigger
+    # this is approximate condition that preliminary indicates readiness for rebalancing
+    vp_boosted: uint256 = 10**18 * xcp // locked_supply
+    assert vp_boosted >= virtual_price, "negative donation"
+    if (vp_boosted  > lp_xcp_profit) and (block.timestamp > last_timestamp):
+        #                                  ^ only rebalance once per block (first tx)
+        p_policy: uint256 = 0
+        if policy != empty(Policy):
+            p_policy = staticcall policy.get_price_scale()
+
+        # We only adjust prices if the selected target is far enough from
+        # price_scale. The external policy can override the target, but the
+        # actuation still uses the same min/max step limiter as the native path.
+        # Policy semantics:
+        #   p_policy == 0           => use native target (price_oracle)
+        #   otherwise               => policy steer target, clamped to 20%
+        #                              oracle deviation and step-limited natively.
+        # A hold target (p_policy == price_scale) remains a hold while
+        # price_scale is inside the oracle band; otherwise the band wins.
+        target_price: uint256 = price_oracle
+        if p_policy > 0:
+            policy_bound: uint256 = unsafe_div(price_oracle, 5)
+            target_price = min(
+                max(p_policy, unsafe_sub(price_oracle, policy_bound)),
+                price_oracle + policy_bound,
+            )
+
+        norm: uint256 = unsafe_div(
+            target_price * PRECISION, price_scale
+        )
+        if norm > 10**18:
+            norm = unsafe_sub(norm, 10**18)
+        else:
+            norm = unsafe_sub(10**18, norm)
+
+        # if norm/5 exceeds adjustment_step_max, cap with adjustment_step_max
+        adjustment_step: uint256 = min(
+            unsafe_div(norm, 5), rebalancing_params[1]
+        )  #                        ^------ adjustment_step_max.
+
+        p_new: uint256 = price_scale
+        if adjustment_step > rebalancing_params[0]:
+            #                     ^------ adjustment_step_min
+            # Move toward the selected target using the unified native step limiter.
+            p_new = unsafe_div(
+                price_scale * unsafe_sub(norm, adjustment_step) +
+                adjustment_step * target_price,
+                norm # <---- norm is non-zero and gt adjustment_step; unsafe = safe.
+            )
+
+        if p_new != price_scale:
+        # Either policy or native logic trigger rebalance:
+
+            # ---------------- Update stale xp (using price_scale) with p_new.
+
+            xp: uint256[N_COINS] = [
+                _xp[0],
+                unsafe_div(_xp[1] * p_new, price_scale)
+            ]
+
+            # ------------------------------------------ Update D with new xp.
+            new_D: uint256 = staticcall MATH.newton_D(A_gamma[0], A_gamma[1], xp, 0)
+            # --------------------------------------------- Calculate new xcp.
+            new_xcp: uint256 = self._xcp(new_D, p_new)
+            new_virtual_price: uint256 = 10**18 * new_xcp // total_supply
+
+            donation_shares_to_burn: uint256 = 0
+            # burn donations to get to old vp, but not below lp_xcp_profit
+            goal_vp: uint256 = max(lp_xcp_profit, virtual_price)
+            if new_virtual_price < goal_vp:
+                # new_virtual_price is lower than virtual_price.
+                # We attempt to boost virtual_price by burning some donation shares
+                # This will result in more frequent rebalances.
+                #
+                #   vp(0)      = xcp /  total_supply          # no burn  -> lowest vp
+                #   vp(B)      = xcp / (total_supply – B)     # burn B   -> higher vp
+                #
+                # Goal: find the *smallest* B such that
+                #        vp(B) -> virtual_price (pre-rebalance value)
+                #          B   <= donation_shares
+
+                # what would be total supply with (old) virtual_price and new_xcp
+                tweaked_supply: uint256 = 10**18 * new_xcp // goal_vp
+                assert tweaked_supply < total_supply, "tweaked supply must shrink"
+                donation_shares_to_burn = min(
+                    unsafe_sub(total_supply, tweaked_supply), # burn the difference between supplies
+                    donation_shares # but not more than we can burn (lp shares donation)
+                )
+                # update virtual price with the tweaked total supply
+                new_virtual_price = 10**18 * new_xcp // (total_supply - donation_shares_to_burn)
+                # we thus burn some donation shares to compensate for virtual price drop
+
+            if (
+                new_virtual_price > 10**18 and
+                new_virtual_price >= lp_xcp_profit
+                # only rebalance when the LP-protected xcp threshold is preserved
+            ):
+                self.D = new_D
+                self.virtual_price = new_virtual_price
+                self.cached_price_scale = p_new
+
+                if donation_shares_to_burn > 0:
+                    # Invariant to hold immediately after the burn (measured after protection):
+                    #   _donation_shares()' = _donation_shares() - donation_shares_to_burn
+                    # We shoud carry forward self.last_donation_release_ts to satisfy the invariant
+
+                    # Get pre-burn state:
+                    shares_unlocked: uint256 = self._donation_shares(False)     # time‑unlocked, ignores protection
+                    shares_available: uint256 = donation_shares                 # available after protection (computed above self._donation_shares(True))
+
+                    # Invariant: shares_available_new = shares_available - donation_shares_to_burn
+                    # Definition: shares_available = shares_unlocked * (1 - protection) [Note: (1 - protection) = shares_available / shares_unlocked]
+
+                    # To reduce shares_available_new by donation_shares_to_burn (B), we should reduce the shares_unlocked_new proportionally:
+                    # shares_available_new = shares_available - B = shares_unlocked * (1 - protection) - B = (shares_unlocked - B/(1 - protection)) * (1 - protection)
+                    # => shares_unlocked_new = shares_unlocked - B/(1 - protection) = shares_unlocked - B * shares_unlocked / shares_available
+
+                    shares_unlocked_new: uint256 = shares_unlocked - donation_shares_to_burn * shares_unlocked // shares_available
+
+                    #  Definition: shares_unlocked_new = new_total * new_elapsed // donation_duration
+                    #  => new_elapsed = shares_unlocked_new * donation_duration // new_total
+
+                    new_total: uint256 = self.donation_shares - donation_shares_to_burn
+                    new_elapsed: uint256 = 0
+                    if new_total > 0 and shares_unlocked_new > 0:
+                        new_elapsed = (shares_unlocked_new * self.donation_duration) // new_total
+
+                    # Apply the burn: update the state and shift the release timestamp
+                    self.donation_shares = new_total
+                    self.totalSupply -= donation_shares_to_burn
+                    self.last_donation_release_ts = block.timestamp - new_elapsed
+
+                self._assert_balance(xp, new_D, A_gamma[1])
+
+                self._update_policy_state(
+                    xp,
+                    p_new,
+                    price_oracle,
+                    last_prices,
+                    new_virtual_price,
+                    xcp_profit,
+                    new_D,
+                    True,
+                )
+
+                return p_new
+
+    # If we end up here price_scale was not adjusted. So we update the state
+    # with the virtual price and D we calculated before attempting a rebalance.
+    self.D = D
+    self.virtual_price = virtual_price
+    self._assert_balance(_xp, D, A_gamma[1])
+
+    self._update_policy_state(
+        _xp,
+        price_scale,
+        price_oracle,
+        last_prices,
+        virtual_price,
+        xcp_profit,
+        D,
+        True,
+    )
+    return price_scale
+```
+
+</SourceCode>
+
+---
+
+## Oracle Methods
+
+### `price_oracle`
+::::description[`Twocrypto.price_oracle() -> uint256: view`]
+
+Getter for the price oracle: the EMA of the spot price of the coin at index 1 in terms of the coin at index 0, extrapolated to the current block by [`TwocryptoView.price_oracle`](../utility-contracts/views.md#price_oracle). Reverts if called while the pool is in a reentrant call.
+
+Returns: price oracle (`uint256`).
+
+<SourceCode>
+
+<Tabs>
+<TabItem value="Twocrypto.vy" label="Twocrypto.vy">
+
+```vyper
+cached_price_scale: uint256  # <------------------------ Internal price scale.
+cached_price_oracle: uint256  # <------- Price target given by moving average.
+
+@external
+@view
+@nonreentrant
+def price_oracle() -> uint256:
+    """
+    @notice Returns the oracle price of the coin at index `k` w.r.t the coin
+            at index 0.
+    @dev The oracle is an exponential moving average, with a periodicity
+         determined by `self.ma_time`. The aggregated prices are cached state
+         prices (dy/dx) calculated AFTER the latest trade.
+    @return uint256 Price oracle value of kth coin.
+    """
+    return staticcall VIEW.price_oracle(
+        self.cached_price_oracle,
+        self.cached_price_scale,
+        self,
+    )
+```
+
+</TabItem>
+<TabItem value="TwocryptoView.vy" label="TwocryptoView.vy">
+
+```vyper
+@external
+@view
+def price_oracle(
+    price_oracle: uint256,
+    price_scale: uint256,
+    swap: address,
+) -> uint256:
+    return self._price_oracle(
+        price_oracle,
+        price_scale,
+        swap,
+    )
+
 @internal
-def _pack_2(p1: uint256, p2: uint256) -> uint256:
-    return p1 | (p2 << 128)
+@view
+def _price_oracle(
+    price_oracle: uint256,
+    price_scale: uint256,
+    swap: address,
+) -> uint256:
+    last_prices_timestamp: uint256 = staticcall Curve(swap).last_timestamp()
+    if last_prices_timestamp < block.timestamp:
+        ma_time: uint256 = self._unpack_3(staticcall Curve(swap).packed_rebalancing_params())[2]
+        alpha: uint256 = staticcall (staticcall Curve(swap).MATH()).wad_exp(
+            -convert(
+                unsafe_sub(block.timestamp, last_prices_timestamp) * 10**18 // ma_time,
+                int256,
+            )
+        )
+
+        last_prices: uint256 = staticcall Curve(swap).last_prices()
+        return (
+            min(max(last_prices, unsafe_div(price_scale, 2)), price_scale * 2) * (10**18 - alpha) +
+            price_oracle * alpha
+        ) // 10**18
+
+    return price_oracle
+
+@internal
+@pure
+def _unpack_3(_packed: uint256) -> uint256[3]:
+    """
+    @notice Unpacks a uint256 into 3 integers (values must be <= 10**18)
+    @param val The uint256 to unpack
+    @return The unpacked uint256[3]
+    """
+    return [
+        (_packed >> 128) & 18446744073709551615,
+        (_packed >> 64) & 18446744073709551615,
+        _packed & 18446744073709551615,
+    ]
+```
+
+</TabItem>
+</Tabs>
+
+</SourceCode>
+
+<Example>
+
+```shell
+>>> Twocrypto.price_oracle()
+```
+
+</Example>
+
+::::
+
+### `lp_price`
+::::description[`Twocrypto.lp_price() -> uint256: view`]
+
+Function to calculate the price of the LP token in terms of the coin at index 0, as `2 * virtual_price * sqrt(price_oracle)`. The virtual price is computed from the current `D`, `price_scale` and `totalSupply`, and the price oracle is extrapolated to the current block. The calculation is done by [`TwocryptoView.lp_price`](../utility-contracts/views.md#lp_price). Reverts if called while the pool is in a reentrant call.
+
+Returns: LP token price (`uint256`).
+
+<SourceCode>
+
+<Tabs>
+<TabItem value="Twocrypto.vy" label="Twocrypto.vy">
+
+```vyper
+@external
+@view
+@nonreentrant
+def lp_price() -> uint256:
+    """
+    @notice Calculates the current price of the LP token w.r.t coin at the
+            0th index
+    @return uint256 LP price.
+    """
+    return staticcall VIEW.lp_price(
+        self.cached_price_oracle,
+        self.cached_price_scale,
+        self,
+    )
+```
+
+</TabItem>
+<TabItem value="TwocryptoView.vy" label="TwocryptoView.vy">
+
+```vyper
+@external
+@view
+def lp_price(
+    price_oracle: uint256,
+    price_scale: uint256,
+    swap: address,
+) -> uint256:
+    virtual_price: uint256 = 10**18 * self._xcp(
+        staticcall Curve(swap).D(),
+        price_scale,
+    ) // staticcall Curve(swap).totalSupply()
+    return 2 * virtual_price * isqrt(
+        self._price_oracle(
+            price_oracle,
+            price_scale,
+            swap,
+        ) * 10**18
+    ) // 10**18
+
+@internal
+@pure
+def _xcp(D: uint256, price_scale: uint256) -> uint256:
+    return D * PRECISION // N_COINS // isqrt(PRECISION * price_scale)
+
+@internal
+@view
+def _price_oracle(
+    price_oracle: uint256,
+    price_scale: uint256,
+    swap: address,
+) -> uint256:
+    last_prices_timestamp: uint256 = staticcall Curve(swap).last_timestamp()
+    if last_prices_timestamp < block.timestamp:
+        ma_time: uint256 = self._unpack_3(staticcall Curve(swap).packed_rebalancing_params())[2]
+        alpha: uint256 = staticcall (staticcall Curve(swap).MATH()).wad_exp(
+            -convert(
+                unsafe_sub(block.timestamp, last_prices_timestamp) * 10**18 // ma_time,
+                int256,
+            )
+        )
+
+        last_prices: uint256 = staticcall Curve(swap).last_prices()
+        return (
+            min(max(last_prices, unsafe_div(price_scale, 2)), price_scale * 2) * (10**18 - alpha) +
+            price_oracle * alpha
+        ) // 10**18
+
+    return price_oracle
+```
+
+</TabItem>
+</Tabs>
+
+</SourceCode>
+
+<Example>
+
+```shell
+>>> Twocrypto.lp_price()
+```
+
+</Example>
+
+::::
+
+### `last_prices`
+::::description[`Twocrypto.last_prices() -> uint256: view`]
+
+Getter for the last spot price of the coin at index 1 in terms of the coin at index 0, stored after each operation that calls `tweak_price`. This value can be manipulated within a block and should not be used as an oracle.
+
+Returns: last spot price (`uint256`).
+
+<SourceCode>
+
+```vyper
+last_prices: public(uint256)
+```
+
+</SourceCode>
+
+<Example>
+
+```shell
+>>> Twocrypto.last_prices()
+```
+
+</Example>
+
+::::
+
+### `last_timestamp`
+::::description[`Twocrypto.last_timestamp() -> uint256: view`]
+
+Getter for the timestamp of the last price oracle update.
+
+Returns: timestamp (`uint256`).
+
+<SourceCode>
+
+```vyper
+last_timestamp: public(uint256)
+```
+
+</SourceCode>
+
+<Example>
+
+```shell
+>>> Twocrypto.last_timestamp()
+```
+
+</Example>
+
+::::
+
+### `ma_time`
+::::description[`Twocrypto.ma_time() -> uint256: view`]
+
+Getter for the averaging time of the price oracle in seconds. The pool stores and uses the raw value `ma_time / ln(2)`; this getter converts it back by multiplying with `0.694`, so off-by-one differences are possible. The raw value can be read from [`packed_rebalancing_params`](twocrypto.md#packed_rebalancing_params) and is changed via [`apply_new_parameters`](twocrypto.md#apply_new_parameters).
+
+Returns: averaging time in seconds (`uint256`).
+
+<SourceCode>
+
+```vyper
+@view
+@external
+def ma_time() -> uint256:
+    """
+    @notice Returns the current moving average time in seconds
+    @dev To get time in seconds, the parameter is multipled by ln(2)
+         One can expect off-by-one errors here.
+    @return uint256 ma_time value.
+    """
+    return self._unpack_3(self.packed_rebalancing_params)[2] * 694 // 1000
 
 @internal
 @pure
@@ -76,831 +709,24 @@ def _unpack_3(_packed: uint256) -> uint256[3]:
         (_packed >> 64) & 18446744073709551615,
         _packed & 18446744073709551615,
     ]
-
-@pure
-@internal
-def _unpack_2(packed: uint256) -> uint256[2]:
-    return [packed & (2**128 - 1), packed >> 128]
-```
-
-</SourceCode>
-
-| Variable | Description |
-| -------- | ----------- |
-| `block.timestamp`       | Timestamp of the block. Since all transactions within a block share the same timestamp, EMA oracles can only be updated once per block. |
-| `last_prices_timestamp` | Timestamp when the EMA oracle was last updated. |
-| `ma_time`               | Time window for the moving-average oracle. |
-| `last_prices`           | Last stored spot price of the coin to calculate the price oracle for. |
-| `price_scale`           | Price scale value of the coin to calculate the price oracle for. |
-| `price_oracle`          | Price oracle value of the coin to calculate the price oracle for. |
-| `alpha`                 | Weighting multiplier that adjusts the impact of the latest spot value versus the previous EMA in the new EMA calculation. |
-
-
-### `price_oracle`
-::::description[`CurveTwocryptoOptimized.price_oracle() -> uint256: view`]
-
-
-:::danger[Oracle Manipulation Prevention]
-
-The state price that goes into the EMA is capped with `2 x price_scale` to prevent oracle manipulation.
-
-
-:::
-
-Getter for the oracle price of the coin at `index 1` with regard to the coin at `index 0`. The price oracle is an exponential moving-average, with a periodicity determined by `ma_time`. The aggregated prices are cached state prices (dy/dx) calculated AFTER the latest trade.
-
-$$\alpha = e^{\text{power}}$$
-
-$$\text{power} = -\frac{(\text{block.timestamp} - \text{last\_prices\_timestamp}) \times 10^{18}}{\text{ma\_time}}$$
-
-$$\text{EMA} = \frac{\min(\text{last\_prices}, 2 \times \text{price\_scale}) \times (10^{18} - \alpha) + \text{price\_oracle} \times \alpha}{10^{18}}$$
-
-Returns: ema oracle price of coin at index 1 w.r.t coin at index 0 (`uint256`).
-
-<SourceCode>
-
-```vyper
-@external
-@view
-@nonreentrant("lock")
-def price_oracle() -> uint256:
-    """
-    @notice Returns the oracle price of the coin at index `k` w.r.t the coin
-            at index 0.
-    @dev The oracle is an exponential moving average, with a periodicity
-        determined by `self.ma_time`. The aggregated prices are cached state
-        prices (dy/dx) calculated AFTER the latest trade.
-    @return uint256 Price oracle value of kth coin.
-    """
-    return self.internal_price_oracle()
-
-@internal
-@view
-def internal_price_oracle() -> uint256:
-    """
-    @notice Returns the oracle price of the coin at index `k` w.r.t the coin
-            at index 0.
-    @dev The oracle is an exponential moving average, with a periodicity
-        determined by `self.ma_time`. The aggregated prices are cached state
-        prices (dy/dx) calculated AFTER the latest trade.
-    @param k The index of the coin.
-    @return uint256 Price oracle value of kth coin.
-    """
-    price_oracle: uint256 = self.cached_price_oracle
-    price_scale: uint256 = self.cached_price_scale
-    last_prices_timestamp: uint256 = self.last_timestamp
-
-    if last_prices_timestamp < block.timestamp:  # <------------ Update moving
-        #                                                   average if needed.
-
-        last_prices: uint256 = self.last_prices
-        ma_time: uint256 = self._unpack_3(self.packed_rebalancing_params)[2]
-        alpha: uint256 = MATH.wad_exp(
-            -convert(
-                unsafe_sub(block.timestamp, last_prices_timestamp) * 10**18 / ma_time,
-                int256,
-            )
-        )
-
-        # ---- We cap state price that goes into the EMA with 2 x price_scale.
-        return (
-            min(last_prices, 2 * price_scale) * (10**18 - alpha) +
-            price_oracle * alpha
-        ) / 10**18
-
-    return price_oracle
-```
-```vyper
-@external
-@pure
-def wad_exp(x: int256) -> int256:
-    """
-    @dev Calculates the natural exponential function of a signed integer with
-        a precision of 1e18.
-    @notice Note that this function consumes about 810 gas units. The implementation
-            is inspired by Remco Bloemen's implementation under the MIT license here:
-            https://xn--2-umb.com/22/exp-ln.
-    @param x The 32-byte variable.
-    @return int256 The 32-byte calculation result.
-    """
-    value: int256 = x
-
-    # If the result is `< 0.5`, we return zero. This happens when we have the following:
-    # "x <= floor(log(0.5e18) * 1e18) ~ -42e18".
-    if (x <= -42_139_678_854_452_767_551):
-        return empty(int256)
-
-    # When the result is "> (2 **255 - 1) / 1e18" we cannot represent it as a signed integer.
-    # This happens when "x >= floor(log((2 **255 - 1) / 1e18) * 1e18) ~ 135".
-    assert x < 135_305_999_368_893_231_589, "Math: wad_exp overflow"
-
-    # `x` is now in the range "(-42, 136) * 1e18". Convert to "(-42, 136) * 2 **96" for higher
-    # intermediate precision and a binary base. This base conversion is a multiplication with
-    # "1e18 / 2 **96 = 5 **18 / 2 **78".
-    value = unsafe_div(x << 78, 5 **18)
-
-    # Reduce the range of `x` to "(-½ ln 2, ½ ln 2) * 2 **96" by factoring out powers of two
-    # so that "exp(x) = exp(x') * 2 **k", where `k` is a signer integer. Solving this gives
-    # "k = round(x / log(2))" and "x' = x - k * log(2)". Thus, `k` is in the range "[-61, 195]".
-    k: int256 = unsafe_add(unsafe_div(value << 96, 54_916_777_467_707_473_351_141_471_128), 2 **95) >> 96
-    value = unsafe_sub(value, unsafe_mul(k, 54_916_777_467_707_473_351_141_471_128))
-
-    # Evaluate using a "(6, 7)"-term rational approximation. Since `p` is monic,
-    # we will multiply by a scaling factor later.
-    y: int256 = unsafe_add(unsafe_mul(unsafe_add(value, 1_346_386_616_545_796_478_920_950_773_328), value) >> 96, 57_155_421_227_552_351_082_224_309_758_442)
-    p: int256 = unsafe_add(unsafe_mul(unsafe_add(unsafe_mul(unsafe_sub(unsafe_add(y, value), 94_201_549_194_550_492_254_356_042_504_812), y) >> 96,\
-                        28_719_021_644_029_726_153_956_944_680_412_240), value), 4_385_272_521_454_847_904_659_076_985_693_276 << 96)
-
-    # We leave `p` in the "2 **192" base so that we do not have to scale it up
-    # again for the division.
-    q: int256 = unsafe_add(unsafe_mul(unsafe_sub(value, 2_855_989_394_907_223_263_936_484_059_900), value) >> 96, 50_020_603_652_535_783_019_961_831_881_945)
-    q = unsafe_sub(unsafe_mul(q, value) >> 96, 533_845_033_583_426_703_283_633_433_725_380)
-    q = unsafe_add(unsafe_mul(q, value) >> 96, 3_604_857_256_930_695_427_073_651_918_091_429)
-    q = unsafe_sub(unsafe_mul(q, value) >> 96, 14_423_608_567_350_463_180_887_372_962_807_573)
-    q = unsafe_add(unsafe_mul(q, value) >> 96, 26_449_188_498_355_588_339_934_803_723_976_023)
-
-    # The polynomial `q` has no zeros in the range because all its roots are complex.
-    # No scaling is required, as `p` is already "2 **96" too large. Also,
-    # `r` is in the range "(0.09, 0.25) * 2**96" after the division.
-    r: int256 = unsafe_div(p, q)
-
-    # To finalise the calculation, we have to multiply `r` by:
-    #   - the scale factor "s = ~6.031367120",
-    #   - the factor "2 **k" from the range reduction, and
-    #   - the factor "1e18 / 2 **96" for the base conversion.
-    # We do this all at once, with an intermediate result in "2**213" base,
-    # so that the final right shift always gives a positive value.
-
-    # Note that to circumvent Vyper's safecast feature for the potentially
-    # negative parameter value `r`, we first convert `r` to `bytes32` and
-    # subsequently to `uint256`. Remember that the EVM default behaviour is
-    # to use two's complement representation to handle signed integers.
-    return convert(unsafe_mul(convert(convert(r, bytes32), uint256), 3_822_833_074_963_236_453_042_738_258_902_158_003_155_416_615_667) >>\
-        convert(unsafe_sub(195, k), uint256), int256)
 ```
 
 </SourceCode>
 
 <Example>
 
-
 ```shell
->>> CurveTwocryptoOptimized.price_oracle()
-176068711374120           # CVG/ETH price
+>>> Twocrypto.ma_time()
 ```
-
 
 </Example>
-
-
-::::
-
-### `xcp_oracle`
-::::description[`CurveTwocryptoOptimized.xcp_oracle() -> uint256: view`]
-
-
-Getter for the oracle value for xcp. The oracle is an exponential moving-average, with a periodicity determined by `xcp_ma_time`.
-
-$$\alpha = e^{\text{power}}$$
-
-$$\text{power} = -\frac{(\text{block.timestamp} - \text{last\_prices\_timestamp}) \times 10^{18}}{\text{xcp\_ma\_time}}$$
-
-$$\text{xcp\_oracle} = \frac{\text{last\_xcp} \times (10^{18} - \alpha) + \text{cached\_xcp\_oracle} \times \alpha}{10^{18}}$$
-
-Returns: xcp ema oracle value (`uint256`).
-
-<SourceCode>
-
-```vyper
-cached_xcp_oracle: uint256  # <----------- EMA of totalSupply * virtual_price.
-
-@external
-@view
-@nonreentrant("lock")
-def xcp_oracle() -> uint256:
-    """
-    @notice Returns the oracle value for xcp.
-    @dev The oracle is an exponential moving average, with a periodicity
-        determined by `self.xcp_ma_time`.
-        `TVL` is xcp, calculated as either:
-            1. virtual_price * total_supply, OR
-            2. self.get_xcp(...), OR
-            3. MATH.geometric_mean(xp)
-    @return uint256 Oracle value of xcp.
-    """
-
-    last_prices_timestamp: uint256 = self._unpack_2(self.last_timestamp)[1]
-    cached_xcp_oracle: uint256 = self.cached_xcp_oracle
-
-    if last_prices_timestamp < block.timestamp:
-
-        alpha: uint256 = MATH.wad_exp(
-            -convert(
-                unsafe_div(
-                    unsafe_sub(block.timestamp, last_prices_timestamp) * 10**18,
-                    self.xcp_ma_time
-                ),
-                int256,
-            )
-        )
-
-        return (self.last_xcp * (10**18 - alpha) + cached_xcp_oracle * alpha) / 10**18
-
-    return cached_xcp_oracle
-```
-
-</SourceCode>
-
-<Example>
-
-
-```shell
-In  [1]:  CurveTwocryptoOptimized.xcp_oracle()
-Out [1]:  3501656271269889041418
-```
-
-
-</Example>
-
-
-::::
-
----
-
-
-## Updating Oracles
-
-The AMM has an internal `tweak_price` function that updates `price_oracle`, `xcp_oracle`, and `last_prices`, and conditionally adjusts `price_scale` based on the new invariant and xcp profit. The function includes logic to adjust the `price_scale` if certain conditions are met, such as sufficient profits being made within the pool. This mechanism ensures the pool remains balanced.
-
-The function is called whenever `add_liquidity`, `remove_liquidity_one_coin`, or `_exchange` is called. It is not called when removing liquidity in a balanced manner via `remove_liquidity`, as this function does not alter prices. However, the xCP oracle is updated nonetheless.
-
-To prevent oracle manipulation, `price_oracle` and `xcp_oracle` are only **updated once per block**.
-
-
-<SourceCode>
-
-*The function takes the following inputs:*
-
-| Input     | Type               | Description                         |
-| --------- | ------------------ | ----------------------------------- |
-| `A_gamma` | `uint256[2]`       | Array of `A` and `gamma` values.    |
-| `_xp`     | `uint256[N_COINS]` | Array of the current coin balances. |
-| `new_D`   | `uint256`          | New `D` value.                      |
-| `K0_preb` | `uint256`          | Initial guess for `newton_D`.       |
-
-```vyper
-@internal
-def tweak_price(
-    A_gamma: uint256[2],
-    _xp: uint256[N_COINS],
-    new_D: uint256,
-    K0_prev: uint256 = 0,
-) -> uint256:
-    """
-    @notice Updates price_oracle, last_price and conditionally adjusts
-            price_scale. This is called whenever there is an unbalanced
-            liquidity operation: _exchange, add_liquidity, or
-            remove_liquidity_one_coin.
-    @dev Contains main liquidity rebalancing logic, by tweaking `price_scale`.
-    @param A_gamma Array of A and gamma parameters.
-    @param _xp Array of current balances.
-    @param new_D New D value.
-    @param K0_prev Initial guess for `newton_D`.
-    """
-
-    # ---------------------------- Read storage ------------------------------
-
-    price_oracle: uint256 = self.cached_price_oracle
-    last_prices: uint256 = self.last_prices
-    price_scale: uint256 = self.cached_price_scale
-    rebalancing_params: uint256[3] = self._unpack_3(self.packed_rebalancing_params)
-    # Contains: allowed_extra_profit, adjustment_step, ma_time. -----^
-
-    total_supply: uint256 = self.totalSupply
-    old_xcp_profit: uint256 = self.xcp_profit
-    old_virtual_price: uint256 = self.virtual_price
-
-    # ----------------------- Update Oracles if needed -----------------------
-
-    last_timestamp: uint256[2] = self._unpack_2(self.last_timestamp)
-    alpha: uint256 = 0
-    if last_timestamp[0] < block.timestamp:  # 0th index is for price_oracle.
-
-        #   The moving average price oracle is calculated using the last_price
-        #      of the trade at the previous block, and the price oracle logged
-        #              before that trade. This can happen only once per block.
-
-        # ------------------ Calculate moving average params -----------------
-
-        alpha = MATH.wad_exp(
-            -convert(
-                unsafe_div(
-                    unsafe_sub(block.timestamp, last_timestamp[0]) * 10**18,
-                    rebalancing_params[2]  # <----------------------- ma_time.
-                ),
-                int256,
-            )
-        )
-
-        # ---------------------------------------------- Update price oracles.
-
-        # ----------------- We cap state price that goes into the EMA with
-        #                                                 2 x price_scale.
-        price_oracle = unsafe_div(
-            min(last_prices, 2 * price_scale) * (10**18 - alpha) +
-            price_oracle * alpha,  # ^-------- Cap spot price into EMA.
-            10**18
-        )
-
-        self.cached_price_oracle = price_oracle
-        last_timestamp[0] = block.timestamp
-
-    # ----------------------------------------------------- Update xcp oracle.
-
-    if last_timestamp[1] < block.timestamp:
-
-        cached_xcp_oracle: uint256 = self.cached_xcp_oracle
-        alpha = MATH.wad_exp(
-            -convert(
-                unsafe_div(
-                    unsafe_sub(block.timestamp, last_timestamp[1]) * 10**18,
-                    self.xcp_ma_time  # <---------- xcp ma time has is longer.
-                ),
-                int256,
-            )
-        )
-
-        self.cached_xcp_oracle = unsafe_div(
-            self.last_xcp * (10**18 - alpha) + cached_xcp_oracle * alpha,
-            10**18
-        )
-
-        # Pack and store timestamps:
-        last_timestamp[1] = block.timestamp
-
-    self.last_timestamp = self._pack_2(last_timestamp[0], last_timestamp[1])
-
-    #  `price_oracle` is used further on to calculate its vector distance from
-    # price_scale. This distance is used to calculate the amount of adjustment
-    # to be done to the price_scale.
-    # ------------------------------------------------------------------------
-
-    # ------------------ If new_D is set to 0, calculate it ------------------
-
-    D_unadjusted: uint256 = new_D
-    if new_D == 0:  #  <--------------------------- _exchange sets new_D to 0.
-        D_unadjusted = MATH.newton_D(A_gamma[0], A_gamma[1], _xp, K0_prev)
-
-    # ----------------------- Calculate last_prices --------------------------
-
-    self.last_prices = unsafe_div(
-        MATH.get_p(_xp, D_unadjusted, A_gamma) * price_scale,
-        10**18
-    )
-
-    # ---------- Update profit numbers without price adjustment first --------
-
-    xp: uint256[N_COINS] = [
-        unsafe_div(D_unadjusted, N_COINS),
-        D_unadjusted * PRECISION / (N_COINS * price_scale)  # <------ safediv.
-    ]  #                                                     with price_scale.
-
-    xcp_profit: uint256 = 10**18
-    virtual_price: uint256 = 10**18
-
-    if old_virtual_price > 0:
-
-        xcp: uint256 = isqrt(xp[0] * xp[1])
-        virtual_price = 10**18 * xcp / total_supply
-
-        xcp_profit = unsafe_div(
-            old_xcp_profit * virtual_price,
-            old_virtual_price
-        )  # <---------------- Safu to do unsafe_div as old_virtual_price > 0.
-
-        #       If A and gamma are not undergoing ramps (t < block.timestamp),
-        #         ensure new virtual_price is not less than old virtual_price,
-        #                                        else the pool suffers a loss.
-        if self.future_A_gamma_time < block.timestamp:
-            assert virtual_price > old_virtual_price, "Loss"
-
-        # -------------------------- Cache last_xcp --------------------------
-
-        self.last_xcp = xcp  # geometric_mean(D * price_scale)
-
-    self.xcp_profit = xcp_profit
-
-    # ------------ Rebalance liquidity if there's enough profits to adjust it:
-    if virtual_price * 2 - 10**18 > xcp_profit + 2 * rebalancing_params[0]:
-        #                          allowed_extra_profit --------^
-
-        # ------------------- Get adjustment step ----------------------------
-
-        #                Calculate the vector distance between price_scale and
-        #                                                        price_oracle.
-        norm: uint256 = unsafe_div(
-            unsafe_mul(price_oracle, 10**18), price_scale
-        )
-        if norm > 10**18:
-            norm = unsafe_sub(norm, 10**18)
-        else:
-            norm = unsafe_sub(10**18, norm)
-        adjustment_step: uint256 = max(
-            rebalancing_params[1], unsafe_div(norm, 5)
-        )  #           ^------------------------------------- adjustment_step.
-
-        if norm > adjustment_step:  # <---------- We only adjust prices if the
-            #          vector distance between price_oracle and price_scale is
-            #             large enough. This check ensures that no rebalancing
-            #           occurs if the distance is low i.e. the pool prices are
-            #                                     pegged to the oracle prices.
-
-            # ------------------------------------- Calculate new price scale.
-
-            p_new: uint256 = unsafe_div(
-                price_scale * unsafe_sub(norm, adjustment_step) +
-                adjustment_step * price_oracle,
-                norm
-            )  # <---- norm is non-zero and gt adjustment_step; unsafe = safe.
-
-            # ---------------- Update stale xp (using price_scale) with p_new.
-
-            xp = [
-                _xp[0],
-                unsafe_div(_xp[1] * p_new, price_scale)
-            ]
-
-            # ------------------------------------------ Update D with new xp.
-            D: uint256 = MATH.newton_D(A_gamma[0], A_gamma[1], xp, 0)
-
-            for k in range(N_COINS):
-                frac: uint256 = xp[k] * 10**18 / D  # <----- Check validity of
-                assert (frac > 10**16 - 1) and (frac < 10**20 + 1)  #   p_new.
-
-            # ------------------------------------- Convert xp to real prices.
-            xp = [
-                unsafe_div(D, N_COINS),
-                D * PRECISION / (N_COINS * p_new)
-            ]
-
-            # ---------- Calculate new virtual_price using new xp and D. Reuse
-            #              `old_virtual_price` (but it has new virtual_price).
-            old_virtual_price = unsafe_div(
-                10**18 * isqrt(xp[0] * xp[1]), total_supply
-            )  # <----- unsafe_div because we did safediv before (if vp>1e18)
-
-            # ---------------------------- Proceed if we've got enough profit.
-            if (
-                old_virtual_price > 10**18 and
-                2 * old_virtual_price - 10**18 > xcp_profit
-            ):
-
-                self.D = D
-                self.virtual_price = old_virtual_price
-                self.cached_price_scale = p_new
-
-                return p_new
-
-    # --------- price_scale was not adjusted. Update the profit counter and D.
-    self.D = D_unadjusted
-    self.virtual_price = virtual_price
-
-    return price_scale
-```
-
-</SourceCode>
-
----
-
-
-## Other Methods
-
-### `last_prices`
-::::description[`CurveTwocryptoOptimized.last_prices() -> uint256: view`]
-
-
-Getter for the last price of the coin at index 1 with regard to the coin at index 0. This variable is used to calculate the moving average price oracle.
-
-Returns: last price (`uint256`).
-
-<SourceCode>
-
-```vyper
-last_prices: public(uint256)
-
-@internal
-def tweak_price(
-    A_gamma: uint256[2],
-    _xp: uint256[N_COINS],
-    new_D: uint256,
-    K0_prev: uint256 = 0,
-) -> uint256:
-    """
-    @notice Updates price_oracle, last_price and conditionally adjusts
-            price_scale. This is called whenever there is an unbalanced
-            liquidity operation: _exchange, add_liquidity, or
-            remove_liquidity_one_coin.
-    @dev Contains main liquidity rebalancing logic, by tweaking `price_scale`.
-    @param A_gamma Array of A and gamma parameters.
-    @param _xp Array of current balances.
-    @param new_D New D value.
-    @param K0_prev Initial guess for `newton_D`.
-    """
-
-    ...
-
-    # ----------------------- Calculate last_prices --------------------------
-
-    self.last_prices = unsafe_div(
-        MATH.get_p(_xp, D_unadjusted, A_gamma) * price_scale,
-        10**18
-    )
-
-    ...
-```
-```vyper
-@external
-@view
-def get_p(
-    _xp: uint256[N_COINS], _D: uint256, _A_gamma: uint256[N_COINS]
-) -> uint256:
-    """
-    @notice Calculates dx/dy.
-    @dev Output needs to be multiplied with price_scale to get the actual value.
-    @param _xp Balances of the pool.
-    @param _D Current value of D.
-    @param _A_gamma Amplification coefficient and gamma.
-    """
-
-    assert _D > 10**17 - 1 and _D < 10**15 * 10**18 + 1  # dev: unsafe D values
-
-    # K0 = P * N**N / D**N.
-    # K0 is dimensionless and has 10**36 precision:
-    K0: uint256 = unsafe_div(
-        unsafe_div(4 * _xp[0] * _xp[1], _D) * 10**36,
-        _D
-    )
-
-    # GK0 is in 10**36 precision and is dimensionless.
-    # GK0 = (
-    #     2 * _K0 * _K0 / 10**36 * _K0 / 10**36
-    #     + (gamma + 10**18)**2
-    #     - (_K0 * _K0 / 10**36 * (2 * gamma + 3 * 10**18) / 10**18)
-    # )
-    # GK0 is always positive. So the following should never revert:
-    GK0: uint256 = (
-        unsafe_div(unsafe_div(2 * K0 * K0, 10**36) * K0, 10**36)
-        + pow_mod256(unsafe_add(_A_gamma[1], 10**18), 2)
-        - unsafe_div(
-            unsafe_div(pow_mod256(K0, 2), 10**36) * unsafe_add(unsafe_mul(2, _A_gamma[1]), 3 * 10**18),
-            10**18
-        )
-    )
-
-    # NNAG2 = N**N * A * gamma**2
-    NNAG2: uint256 = unsafe_div(unsafe_mul(_A_gamma[0], pow_mod256(_A_gamma[1], 2)), A_MULTIPLIER)
-
-    # denominator = (GK0 + NNAG2 * x / D * _K0 / 10**36)
-    denominator: uint256 = (GK0 + unsafe_div(unsafe_div(NNAG2 * _xp[0], _D) * K0, 10**36) )
-
-    # p_xy = x * (GK0 + NNAG2 * y / D * K0 / 10**36) / y * 10**18 / denominator
-    # p is in 10**18 precision.
-    return unsafe_div(
-        _xp[0] * ( GK0 + unsafe_div(unsafe_div(NNAG2 * _xp[1], _D) * K0, 10**36) ) / _xp[1] * 10**18,
-        denominator
-    )
-```
-
-</SourceCode>
-
-<Example>
-
-
-```shell
->>> CurveTwocryptoOptimized.last_prices()
-'74644221911388'
-```
-
-
-</Example>
-
-
-::::
-
-### `last_timestamp`
-::::description[`CurveTwocryptoOptimized.last_timestamp() -> uint256: view`]
-
-
-Getter for the last timestamps when price and xcp oracles were updated. Both timestamps are packed into a single variable. The lower 128 bits represent the timestamp of the price update, the upper 128 bits the timestamps of the xcp update. The distinction between price and xcp is neccessary because these values are not always updated in parallel. Usually they are, but when liquidity is removed in a balanced matter, the price oracle is not updated but the xcp one is. 
-
-Returns: packed value of the timestamps of the most recent updated of the price and xcp oracle (`uint256`).
-
-<SourceCode>
-
-```vyper
-last_timestamp: public(uint256)    # idx 0 is for prices, idx 1 is for xcp.
-```
-
-</SourceCode>
-
-<Example>
-
-
-```shell
->>> CurveTwocryptoOptimized.last_timestamp()
-585060874787625947552086540639603571285491911031
-
-# unpacking
->>> 585060874787625947552086540639603571285491911031 & (2**128 - 1)
-1719339383
-
->>> 585060874787625947552086540639603571285491911031 >> 128
-1719339383
-```
-
-
-</Example>
-
-
-::::
-
-### `ma_time`
-::::description[`CurveTwocryptoOptimized.ma_time() -> uint256: view`]
-
-
-Getter for the moving average time for `price_oracle` denominated in seconds. This variable can be changed using the `apply_new_parameters` method.
-
-Returns: moving average time (`uint256`).
-
-<SourceCode>
-
-```vyper
-packed_rebalancing_params: public(uint256)  # <---------- Contains rebalancing
-#               parameters allowed_extra_profit, adjustment_step, and ma_time.
-
-@view
-@external
-def ma_time() -> uint256:
-    """
-    @notice Returns the current moving average time in seconds
-    @dev To get time in seconds, the parameter is multipled by ln(2)
-        One can expect off-by-one errors here.
-    @return uint256 ma_time value.
-    """
-    return self._unpack_3(self.packed_rebalancing_params)[2] * 694 / 1000
-```
-
-</SourceCode>
-
-<Example>
-
-
-```shell
->>> CurveTwocryptoOptimized.ma_time()
-601
-```
-
-
-</Example>
-
-
-::::
-
-### `xcp_ma_time`
-::::description[`CurveTwocryptoOptimized.xcp_ma_time() -> uint256: view`]
-
-
-Getter for the moving-average periodicity for `price_oracle` denominated in seconds. This variable can be changed using the `apply_new_parameters` method.
-
-Returns: ma time (`uint256`).
-
-<SourceCode>
-
-```vyper
-xcp_ma_time: public(uint256)
-
-@external
-def __init__(
-    _name: String[64],
-    _symbol: String[32],
-    _coins: address[N_COINS],
-    _math: address,
-    _salt: bytes32,
-    packed_precisions: uint256,
-    packed_gamma_A: uint256,
-    packed_fee_params: uint256,
-    packed_rebalancing_params: uint256,
-    initial_price: uint256,
-):
-    ...
-    self.xcp_ma_time = 62324  # <--------- 12 hours default on contract start.
-    ...
-```
-
-</SourceCode>
-
-<Example>
-
-
-```shell
->>> CurveTwocryptoOptimized.xcp_ma_time()
-62324
-```
-
-
-</Example>
-
-
-::::
-
-### `lp_price`
-::::description[`CurveTwocryptoOptimized.lp_price() -> uint256: view`]
-
-
-Function to calculate the price of the LP token with regard to the coin at `index 0` in the pool. The value is calculate the following:
-
-$$\text{lp\_price} = \frac{2 \times \text{virtual\_price} \times \sqrt{\text{price\_oracle} \times 10^{18}}}{10^{18}}$$
-
-Returns: LP token price (`uint256`).
-
-<SourceCode>
-
-```vyper
-@external
-@view
-@nonreentrant("lock")
-def lp_price() -> uint256:
-    """
-    @notice Calculates the current price of the LP token w.r.t coin at the 0th index
-    @return uint256 LP price.
-    """
-return 2 * self.virtual_price * isqrt(self.internal_price_oracle() * 10**18) / 10**18
-
-@internal
-@view
-def internal_price_oracle() -> uint256:
-    """
-    @notice Returns the oracle price of the coin at index `k` w.r.t the coin
-            at index 0.
-    @dev The oracle is an exponential moving average, with a periodicity
-        determined by `self.ma_time`. The aggregated prices are cached state
-        prices (dy/dx) calculated AFTER the latest trade.
-    @param k The index of the coin.
-    @return uint256 Price oracle value of kth coin.
-    """
-    price_oracle: uint256 = self.cached_price_oracle
-    price_scale: uint256 = self.cached_price_scale
-    last_prices_timestamp: uint256 = self._unpack_2(self.last_timestamp)[0]
-
-    if last_prices_timestamp < block.timestamp:  # <------------ Update moving
-        #                                                   average if needed.
-
-        last_prices: uint256 = self.last_prices
-        ma_time: uint256 = self._unpack_3(self.packed_rebalancing_params)[2]
-        alpha: uint256 = MATH.wad_exp(
-            -convert(
-                unsafe_sub(block.timestamp, last_prices_timestamp) * 10**18 / ma_time,
-                int256,
-            )
-        )
-
-        # ---- We cap state price that goes into the EMA with 2 x price_scale.
-        return (
-            min(last_prices, 2 * price_scale) * (10**18 - alpha) +
-            price_oracle * alpha
-        ) / 10**18
-
-    return price_oracle
-```
-
-</SourceCode>
-
-<Example>
-
-
-```shell
->>> CurveTwocryptoOptimized.lp_price()
-26545349102641443     # lp token price in wETH
-```
-
-
-</Example>
-
 
 ::::
 
 ### `virtual_price`
-::::description[`CurveTwocryptoOptimized.virtual_price() -> uint256: view`]
+::::description[`Twocrypto.virtual_price() -> uint256: view`]
 
-
-:::warning[`get_virtual_price` ≠ `virtual_price`]
-
-`get_virtual_price` should not be confused with `virtual_price`, which is a cached virtual price.
-
-
-:::
-
-Getter for the cached virtual price. This variable provides a fast read by accessing the cached value instead of recalculating it.
+Getter for the cached virtual price of the LP token, updated by every state-changing operation except [`remove_liquidity`](twocrypto.md#remove_liquidity). Not to be confused with [`get_virtual_price`](#get_virtual_price), which calculates it from the current state.
 
 Returns: cached virtual price (`uint256`).
 
@@ -915,30 +741,18 @@ virtual_price: public(uint256)  # <------ Cached (fast to read) virtual price.
 
 <Example>
 
-
 ```shell
->>> CurveTwocryptoOptimized.virtual_price()
-1000270251060292804
+>>> Twocrypto.virtual_price()
 ```
 
-
 </Example>
-
 
 ::::
 
 ### `get_virtual_price`
-::::description[`CurveTwocryptoOptimized.get_virtual_price() -> uint256: view`]
+::::description[`Twocrypto.get_virtual_price() -> uint256: view`]
 
-
-:::warning[`get_virtual_price` ≠ `virtual_price`]
-
-`get_virtual_price` should not be confused with `virtual_price`, which is a cached virtual price.
-
-
-:::
-
-Function to dynamically calculate the current virtual price of the pool's LP token. It essentially calculates the virtual price based on the current state of the pool (`D` and `cached_price_scale`) and the total supply of LP tokens.
+Function to calculate the current virtual price of the LP token: `10**18 * xcp / totalSupply`, where `xcp` is derived from the stored `D` and `price_scale`. The total supply includes donation shares. Reverts if called while the pool is in a reentrant call.
 
 Returns: virtual price (`uint256`).
 
@@ -947,40 +761,61 @@ Returns: virtual price (`uint256`).
 ```vyper
 @external
 @view
-@nonreentrant("lock")
+@nonreentrant
 def get_virtual_price() -> uint256:
     """
     @notice Calculates the current virtual price of the pool LP token.
     @dev Not to be confused with `self.virtual_price` which is a cached
-        virtual price.
+         virtual price.
     @return uint256 Virtual Price.
     """
-    return 10**18 * self.get_xcp(self.D, self.cached_price_scale) / self.totalSupply
+
+    return 10**18 * self._xcp(self.D, self.cached_price_scale) // self.totalSupply
 
 @internal
 @pure
-def get_xcp(D: uint256, price_scale: uint256) -> uint256:
+def _xcp(D: uint256, price_scale: uint256) -> uint256:
+    # We compute xcp according to the formula in the whitepaper:
 
-    x: uint256[N_COINS] = [
-        unsafe_div(D, N_COINS),
-        D * PRECISION / (price_scale * N_COINS)
-    ]
+    # The following explanation relies on the assumption that the
+    # balances have already been scaled by the price scale as shown
+    # above.
 
-    return isqrt(x[0] * x[1])  # <------------------- Geometric Mean.
+    # The intuition behind this formula comes from the UniV2
+    # whitepaper where the initial amount of LP tokens is set to
+    # the geometric mean of the balances, in fact xcp stands for
+    # x (balances) constant product.
+
+    # Our invariant behaves in such a way that at the center of the
+    # bonding curve:
+    # (1) D(x, y) = D(x, x) = 2x.
+    # In simple terms this mean that at the center the pool behaves exactly
+    # like a constant sum AMM.
+    # Here we want to treat the pool as a constant product AMM:
+    # (2) xy = k (the constant product invariant).
+    # (3) x^2 = k (because we are at the center of the curve where x = y).
+    # (4) x = D / 2 (because D(x, y) = 2x in (1]).
+
+    # For xp[0] the price scale is 1 (see whitepaper) so we can obtain
+    # x[0] directly from [4]
+    # For xp[1] the price scale is != 1 so we divide by the price scale
+    # that has unit (coin0/coin1) to convert D (coin0) into xp[1] (coin1):
+    # (5) x[1] = D / 2 / price_scale.
+
+    # In the end we take the geometric average of the scaled balances:
+    # xcp = sqrt(D // (N_COINS * 1) * D // (N_COINS * price_scale))
+    # this is equivalent to D // N_COINS * sqrt(price_scale).
+    return D * PRECISION // N_COINS // isqrt(PRECISION * price_scale)
 ```
 
 </SourceCode>
 
 <Example>
 
-
 ```shell
->>> CurveTwocryptoOptimized.get_virtual_price()
-1000270251060292804
+>>> Twocrypto.get_virtual_price()
 ```
 
-
 </Example>
-
 
 ::::
