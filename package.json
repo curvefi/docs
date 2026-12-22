@@ -32,7 +32,7 @@
     "chartjs-adapter-date-fns": "^3.0.0",
     "clsx": "^2.0.0",
     "date-fns": "^4.1.0",
-    "ethers": "^6.17.0",
+    "ethers": "^6.18.0",
     "postcss": "^8.5.26",
     "prism-react-renderer": "^2.3.0",
     "react": "^19.0.0",
@@ -43,7 +43,7 @@
     "swagger-ui-react": "^5.33.0",
     "tailwindcss": "^4.2.1",
     "unist-util-visit": "^5.0.0",
-    "viem": "^2.55.8"
+    "viem": "^2.58.15"
   },
   "devDependencies": {
     "@docusaurus/module-type-aliases": "^3.9.2",
