@@ -22,16 +22,7 @@ Curve conducts [extensive security audits](audits.md) across all protocol compon
 
 ## Bug Bounty Program
 
-Curve maintains a [bug bounty program](bug-bounty.md):
-
-- **Up to $250,000** for critical vulnerabilities
-- **Clear scope**: Focus on smart contract vulnerabilities that could lead to substantial loss of funds
-- **Responsible disclosure**: Encourages security researchers to report issues responsibly
-- **Transparent process**: Clear eligibility requirements and payout structure
-
-:::info Bug Bounty Contact
-Report security vulnerabilities to: **security@curve.finance**
-:::
+Report vulnerabilities privately to [security@curve.finance](mailto:security@curve.finance). See the [Bug Bounty Program](bug-bounty.md) for scope, eligibility, reporting instructions and rewards.
 
 ## Vyper
 
